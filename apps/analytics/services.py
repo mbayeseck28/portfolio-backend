@@ -23,12 +23,14 @@ def get_dashboard_stats() -> dict:
         "unread_messages": messages.filter(read=False).count(),
         "skills_count": Skill.objects.count(),
         "top_projects": list(
-            Project.objects.order_by("-views").values("id", "slug", "title", "views")[:4]
+            Project.objects.order_by("-views").values(
+                "id", "slug", "title", "organization", "category", "views"
+            )[:4]
         ),
         "top_articles": list(
             Article.objects.order_by("-views").values("id", "slug", "title", "views")[:3]
         ),
         "recent_messages": list(
-            messages.values("id", "name", "email", "subject", "created_at", "read")[:3]
+            messages.values("id", "name", "email", "subject", "message", "created_at", "read")[:3]
         ),
     }

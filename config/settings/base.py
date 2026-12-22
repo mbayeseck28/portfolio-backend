@@ -125,6 +125,9 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "CAMELIZE_NAMES": True,
+    "POSTPROCESSING_HOOKS": [
+        "drf_spectacular.contrib.djangorestframework_camel_case.camelize_serializer_fields"
+    ],
     "ENUM_NAME_OVERRIDES": {
         "ProjectCategoryEnum": "apps.projects.models.Project.Category",
         "SkillCategoryEnum": "apps.skills.models.Skill.Category",
