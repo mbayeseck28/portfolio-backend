@@ -1,7 +1,7 @@
 from django.db import models
 from django.utils.text import slugify
 
-from apps.core.images import convert_field_to_webp
+from apps.core.images import convert_field_to_webp, save_image_variants
 from apps.core.models import TimestampedModel
 from apps.core.validators import validate_image_upload
 
@@ -36,6 +36,7 @@ class Article(TimestampedModel):
             self.slug = slugify(self.title)
         convert_field_to_webp(self.cover_image)
         super().save(*args, **kwargs)
+        save_image_variants(self.cover_image)
 
     def __str__(self):
         return self.title

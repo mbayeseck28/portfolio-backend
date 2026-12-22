@@ -48,11 +48,18 @@ def save_image_variants(field_file) -> None:
         return
     field_file.open("rb")
     try:
-        with Image.open(field_file) as img:
+        try:
+            img = Image.open(field_file)
+        except Exception:
+            # Fichier illisible (seed factice, fixture) : pas de variantes.
+            return
+        with img:
             if img.mode not in ("RGB", "L"):
                 img = img.convert("RGB")
             for width in IMAGE_VARIANT_WIDTHS:
                 if img.width <= width:
+                    continue
+                if field_file.storage.exists(_variant_name(field_file.name, width)):
                     continue
                 variant = img.copy()
                 variant.thumbnail((width, width), Image.LANCZOS)
@@ -63,7 +70,12 @@ def save_image_variants(field_file) -> None:
                     ContentFile(buf.getvalue()),
                 )
     finally:
-        field_file.close()
+        # Repositionne au début au lieu de fermer : un upload non persisté
+        # doit rester lisible pour le storage.save() ultérieur du champ.
+        try:
+            field_file.seek(0)
+        except (ValueError, AttributeError):
+            pass
 
 
 def image_srcset(field_file) -> str:
@@ -90,4 +102,3 @@ def convert_field_to_webp(field_file) -> None:
         return
     converted = image_to_webp(field_file)
     field_file.save(converted.name, converted, save=False)
-    save_image_variants(field_file)

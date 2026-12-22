@@ -107,3 +107,17 @@ def test_cleanup_media_removes_orphans(tmp_path, settings):
     call_command("cleanup_media")
     assert not orphan.exists()
     assert (tmp_path / project.cover_image.name).exists()
+
+
+@pytest.mark.django_db
+def test_variants_generated_for_webp_upload(tmp_path, settings):
+    """Un upload déjà WebP doit quand même produire les variantes _w*.webp."""
+    settings.MEDIA_ROOT = tmp_path
+    from apps.core.images import image_srcset
+    from apps.projects.tests.factories import ProjectFactory
+
+    project = ProjectFactory(
+        cover_image=upload("cover.webp", make_image(size=(2400, 1800), fmt="WEBP"), "image/webp")
+    )
+    srcset = image_srcset(project.cover_image)
+    assert "400w" in srcset, srcset

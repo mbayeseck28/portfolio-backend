@@ -1,6 +1,6 @@
 from django.db import models
 
-from apps.core.images import convert_field_to_webp
+from apps.core.images import convert_field_to_webp, save_image_variants
 from apps.core.models import OrderedModel, TimestampedModel
 from apps.core.validators import validate_image_upload, validate_pdf_upload
 
@@ -45,6 +45,7 @@ class SiteSettings(TimestampedModel):
         self.pk = 1
         convert_field_to_webp(self.portrait)
         super().save(*args, **kwargs)
+        save_image_variants(self.portrait)
 
     @classmethod
     def load(cls):

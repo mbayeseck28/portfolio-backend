@@ -161,6 +161,18 @@ WantedBy=multi-user.target
 ```nginx
 server {
     server_name exemple.com;
+    listen 443 ssl;
+    http2 on;
+
+    # Compression (brotli si le module nginx est installé — `apt install libnginx-mod-brotli`)
+    gzip on;
+    gzip_vary on;
+    gzip_comp_level 5;
+    gzip_min_length 1024;
+    gzip_types text/css application/javascript application/json image/svg+xml font/woff2;
+    brotli on;
+    brotli_comp_level 5;
+    brotli_types text/css application/javascript application/json image/svg+xml font/woff2;
 
     # En-têtes de sécurité (CSP : ajuster si analytics externe activé)
     add_header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" always;

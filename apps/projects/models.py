@@ -2,7 +2,7 @@ from django.core.validators import RegexValidator
 from django.db import models
 from django.utils.text import slugify
 
-from apps.core.images import convert_field_to_webp
+from apps.core.images import convert_field_to_webp, save_image_variants
 from apps.core.models import OrderedModel
 from apps.core.validators import validate_image_upload
 
@@ -56,6 +56,7 @@ class Project(OrderedModel):
             self.slug = slugify(self.title)
         convert_field_to_webp(self.cover_image)
         super().save(*args, **kwargs)
+        save_image_variants(self.cover_image)
 
     def __str__(self):
         return self.title
@@ -69,6 +70,7 @@ class ProjectImage(OrderedModel):
     def save(self, *args, **kwargs):
         convert_field_to_webp(self.image)
         super().save(*args, **kwargs)
+        save_image_variants(self.image)
 
     def __str__(self):
         return f"{self.project_id} · {self.caption or self.image.name}"
