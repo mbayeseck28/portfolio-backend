@@ -4,6 +4,7 @@ from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
+from apps.core.caching import public_read_cache
 from apps.core.permissions import IsStaffUser
 from apps.core.throttling import ViewCountRateThrottle
 from apps.core.viewcount import register_view
@@ -16,6 +17,7 @@ from apps.projects.serializers import (
 )
 
 
+@public_read_cache
 class ProjectViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [AllowAny]
     lookup_field = "slug"

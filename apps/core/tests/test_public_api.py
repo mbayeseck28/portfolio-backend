@@ -202,3 +202,28 @@ def test_article_date_localized_in_english(api_client):
 )
 def test_anonymous_cannot_write(api_client, url):
     assert api_client.post(url, {}, format="json").status_code in (403, 405)
+
+
+@pytest.mark.django_db
+def test_public_get_responses_are_cacheable(api_client):
+    SiteSettingsFactory()
+    for url in ("/api/settings/", "/api/projects/", "/api/skills/"):
+        response = api_client.get(url)
+        assert response.status_code == 200
+        assert "public" in response["Cache-Control"]
+        assert "max-age=60" in response["Cache-Control"]
+        assert response.has_header("ETag")
+
+
+@pytest.mark.django_db
+def test_public_etag_returns_304(api_client):
+    SiteSettingsFactory()
+    first = api_client.get("/api/settings/")
+    second = api_client.get("/api/settings/", HTTP_IF_NONE_MATCH=first["ETag"])
+    assert second.status_code == 304
+
+
+@pytest.mark.django_db
+def test_admin_endpoints_are_not_publicly_cached(api_client):
+    response = api_client.get("/api/admin/settings/")
+    assert "public" not in response.get("Cache-Control", "")

@@ -3,6 +3,7 @@
 # ruff: noqa: F403, F405
 from .base import *
 
+DEBUG = False  # jamais de DEBUG en prod, quelle que soit la valeur du .env
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS")
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=[])

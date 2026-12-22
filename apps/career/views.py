@@ -8,9 +8,11 @@ from apps.career.serializers import (
     EducationSerializer,
     ExperienceSerializer,
 )
+from apps.core.caching import public_read_cache
 from apps.core.permissions import IsStaffUser
 
 
+@public_read_cache
 class ExperienceViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [AllowAny]
     serializer_class = ExperienceSerializer
@@ -19,6 +21,7 @@ class ExperienceViewSet(viewsets.ReadOnlyModelViewSet):
         return Experience.objects.filter(published=True).prefetch_related("technologies")
 
 
+@public_read_cache
 class EducationViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [AllowAny]
     serializer_class = EducationSerializer

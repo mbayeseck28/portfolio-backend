@@ -9,3 +9,7 @@ staticfiles/
 .ruff_cache/
 htmlcov/
 .coverage
+
+# OpenAPI genere a la demande
+schema.yml
+schema.json

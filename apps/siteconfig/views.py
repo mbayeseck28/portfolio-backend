@@ -3,6 +3,7 @@ from rest_framework.exceptions import NotFound
 from rest_framework.generics import RetrieveAPIView, RetrieveUpdateAPIView
 from rest_framework.permissions import AllowAny
 
+from apps.core.caching import public_read_cache
 from apps.core.permissions import IsStaffUser
 from apps.siteconfig.models import Principle, Service, SiteSettings, Testimonial
 from apps.siteconfig.serializers import (
@@ -17,6 +18,7 @@ from apps.siteconfig.serializers import (
 )
 
 
+@public_read_cache
 class SiteSettingsView(RetrieveAPIView):
     """GET /api/settings/ — singleton, pas de pagination."""
 
@@ -31,6 +33,7 @@ class SiteSettingsView(RetrieveAPIView):
         return obj
 
 
+@public_read_cache
 class ServiceViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [AllowAny]
     serializer_class = ServiceSerializer
@@ -39,6 +42,7 @@ class ServiceViewSet(viewsets.ReadOnlyModelViewSet):
         return Service.objects.filter(published=True)
 
 
+@public_read_cache
 class PrincipleViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [AllowAny]
     serializer_class = PrincipleSerializer
@@ -47,6 +51,7 @@ class PrincipleViewSet(viewsets.ReadOnlyModelViewSet):
         return Principle.objects.filter(published=True)
 
 
+@public_read_cache
 class TestimonialViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [AllowAny]
     serializer_class = TestimonialSerializer

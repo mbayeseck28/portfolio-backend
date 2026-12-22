@@ -2,12 +2,14 @@ from django.db.models import Prefetch
 from rest_framework import viewsets
 from rest_framework.permissions import AllowAny
 
+from apps.core.caching import public_read_cache
 from apps.core.permissions import IsStaffUser
 from apps.projects.models import Project
 from apps.skills.models import Skill
 from apps.skills.serializers import AdminSkillSerializer, SkillSerializer
 
 
+@public_read_cache
 class SkillViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [AllowAny]
     serializer_class = SkillSerializer
