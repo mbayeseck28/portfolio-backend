@@ -1,1 +1,52 @@
-"""À compléter en phase 3/4."""
+from django.utils import translation
+from django.utils.formats import date_format
+from rest_framework import serializers
+
+from apps.blog.models import Article
+
+
+def localized_date(value) -> str:
+    """'Novembre 2026' / 'November 2026' selon la langue active."""
+    return date_format(value, "F Y").capitalize()
+
+
+def localized_read_time(minutes: int) -> str:
+    if translation.get_language() == "en":
+        return f"{minutes} min read"
+    return f"{minutes} min de lecture"
+
+
+class ArticleListSerializer(serializers.ModelSerializer):
+    read_time = serializers.SerializerMethodField()
+    date = serializers.SerializerMethodField()
+    cover_image = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Article
+        fields = (
+            "id",
+            "slug",
+            "title",
+            "summary",
+            "read_time",
+            "date",
+            "category",
+            "tags",
+            "featured",
+            "views",
+            "cover_image",
+        )
+
+    def get_read_time(self, obj) -> str:
+        return localized_read_time(obj.read_time_minutes)
+
+    def get_date(self, obj) -> str:
+        return localized_date(obj.published_at)
+
+    def get_cover_image(self, obj) -> str:
+        return obj.cover_image.url if obj.cover_image else ""
+
+
+class ArticleDetailSerializer(ArticleListSerializer):
+    class Meta(ArticleListSerializer.Meta):
+        fields = (*ArticleListSerializer.Meta.fields, "content")

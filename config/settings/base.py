@@ -125,6 +125,12 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "CAMELIZE_NAMES": True,
+    "ENUM_NAME_OVERRIDES": {
+        "ProjectCategoryEnum": "apps.projects.models.Project.Category",
+        "SkillCategoryEnum": "apps.skills.models.Skill.Category",
+        "EducationKindEnum": "apps.career.models.Education.Kind",
+        "AvailabilityStatusEnum": "apps.siteconfig.models.SiteSettings.Availability",
+    },
 }
 
 # Uploads
