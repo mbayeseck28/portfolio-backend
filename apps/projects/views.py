@@ -1,5 +1,5 @@
 from django.db.models import Q
-from rest_framework import mixins, viewsets
+from rest_framework import filters, mixins, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -59,8 +59,16 @@ class AdminProjectViewSet(viewsets.ModelViewSet):
     permission_classes = [IsStaffUser]
     serializer_class = AdminProjectSerializer
 
+    filter_backends = [filters.SearchFilter]
+    search_fields = ["title_fr", "title_en", "slug", "organization", "category"]
+
     def get_queryset(self):
-        return Project.objects.prefetch_related("tech_stack", "screenshots")
+        qs = Project.objects.prefetch_related("tech_stack", "screenshots").order_by(
+            "-featured", "order", "id"
+        )
+        if category := self.request.query_params.get("category"):
+            qs = qs.filter(category=category)
+        return qs
 
 
 class AdminProjectImageViewSet(

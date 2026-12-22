@@ -1,4 +1,4 @@
-from rest_framework import mixins, status, viewsets
+from rest_framework import filters, mixins, status, viewsets
 from rest_framework.generics import CreateAPIView
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -45,9 +45,11 @@ class AdminContactMessageViewSet(
     permission_classes = [IsStaffUser]
     serializer_class = ContactMessageSerializer
     http_method_names = ["get", "patch", "delete", "head", "options"]
+    filter_backends = [filters.SearchFilter]
+    search_fields = ["name", "email", "subject", "message"]
 
     def get_queryset(self):
-        qs = ContactMessage.objects.all()
+        qs = ContactMessage.objects.all().order_by("-created_at")
         read = self.request.query_params.get("read")
         if read in ("true", "1"):
             qs = qs.filter(read=True)

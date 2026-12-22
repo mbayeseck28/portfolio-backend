@@ -1,5 +1,5 @@
 from django.db.models import Prefetch
-from rest_framework import viewsets
+from rest_framework import filters, viewsets
 from rest_framework.permissions import AllowAny
 
 from apps.core.caching import public_read_cache
@@ -30,4 +30,6 @@ class SkillViewSet(viewsets.ReadOnlyModelViewSet):
 class AdminSkillViewSet(viewsets.ModelViewSet):
     permission_classes = [IsStaffUser]
     serializer_class = AdminSkillSerializer
-    queryset = Skill.objects.prefetch_related("related_skills", "projects")
+    filter_backends = [filters.SearchFilter]
+    search_fields = ["name", "category", "category_label_fr", "category_label_en"]
+    queryset = Skill.objects.prefetch_related("related_skills", "projects").order_by("order", "id")

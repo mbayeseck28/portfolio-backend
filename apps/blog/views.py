@@ -1,5 +1,5 @@
 from django.db.models import Q
-from rest_framework import viewsets
+from rest_framework import filters, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -57,4 +57,6 @@ class ArticleViewSet(viewsets.ReadOnlyModelViewSet):
 class AdminArticleViewSet(viewsets.ModelViewSet):
     permission_classes = [IsStaffUser]
     serializer_class = AdminArticleSerializer
-    queryset = Article.objects.all()
+    filter_backends = [filters.SearchFilter]
+    search_fields = ["title_fr", "title_en", "slug", "category_fr", "category_en"]
+    queryset = Article.objects.order_by("-published_at", "-id")
