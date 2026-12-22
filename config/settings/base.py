@@ -21,6 +21,10 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django_otp",
+    "django_otp.plugins.otp_totp",
+    "django_otp.plugins.otp_static",
+    "axes",
     "rest_framework",
     "corsheaders",
     "drf_spectacular",
@@ -43,9 +47,11 @@ MIDDLEWARE = [
     "django.middleware.http.ConditionalGetMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django_otp.middleware.OTPMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "apps.core.middleware.ApiLanguageMiddleware",
+    "axes.middleware.AxesMiddleware",  # en dernier : verrouillage force brute
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -73,6 +79,25 @@ DATABASES = {
         default=f"sqlite:///{(BASE_DIR / 'db.sqlite3').as_posix()}",
     )
 }
+
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",  # bloque avant auth si compte verrouillé
+    "django.contrib.auth.backends.ModelBackend",
+]
+
+# Verrouillage anti force brute par compte + IP (throttle DRF = 1re ligne, axes = 2e)
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = 1  # heures
+AXES_LOCKOUT_PARAMETERS = ["username", "ip_address"]
+AXES_RESET_ON_SUCCESS = True
+
+# Session : expiration après 30 min d'inactivité (glissante à chaque requête).
+# Rotation de clé native à la connexion via django.contrib.auth.login().
+SESSION_COOKIE_AGE = 1800
+SESSION_SAVE_EVERY_REQUEST = True
+
+# URL de l'admin Django (obscurcissable en prod via .env : ADMIN_URL=gestion-x9k/)
+ADMIN_URL = env("ADMIN_URL", default="admin/")
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},

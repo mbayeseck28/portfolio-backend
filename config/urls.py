@@ -2,6 +2,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
+from django_otp.admin import OTPAdminSite
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from apps.analytics.urls import urlpatterns as analytics_admin_urls
@@ -13,8 +14,12 @@ from apps.siteconfig.urls import admin_router as siteconfig_admin
 from apps.siteconfig.views import AdminSiteSettingsView
 from apps.skills.urls import admin_router as skills_admin
 
+# /admin/ exige un TOTP pour les comptes staff qui en possèdent un
+# (méthode documentée : on substitue la classe du site, registre conservé).
+admin.site.__class__ = OTPAdminSite
+
 urlpatterns = [
-    path("admin/", admin.site.urls),
+    path(settings.ADMIN_URL, admin.site.urls),
     # API publique
     path("api/", include("apps.siteconfig.urls")),
     path("api/", include("apps.skills.urls")),

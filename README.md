@@ -92,6 +92,39 @@ publiques n'exposent que `published=True`, paginées (`page`, `page_size`≤50).
 - `/api/schema/` et `/api/docs/` en DEBUG uniquement.
 - Lectures publiques : `Cache-Control: public, max-age=60` + ETag (304).
 
+## Sécurité : double authentification (2FA)
+
+TOTP (`django-otp`) : obligatoire sur `/admin/` Django (`OTPAdminSite`) et
+proposé à tout compte staff du back-office React. Enrôlement dans
+`/admin/settings` (section « Double authentification ») : QR code, code à 6
+chiffres, puis 10 codes de secours à usage unique affichés une seule fois.
+
+Anti force brute, deux lignes de défense :
+- throttle DRF `5/min` par IP sur `/api/auth/login/` ;
+- `django-axes` : verrouillage après **5 échecs** par (compte + IP) pendant
+  **1 h** — réponse `429` ; réinitialisé au premier succès.
+
+Session : expiration après **30 min d'inactivité** (glissante,
+`SESSION_COOKIE_AGE=1800` + `SESSION_SAVE_EVERY_REQUEST`), rotation de la clé
+de session à la connexion (natif `login()`), cookies `HttpOnly` +
+`SameSite=Lax` + `Secure` en prod.
+
+**Récupération CLI (téléphone perdu)** :
+
+```bash
+python manage.py shell
+>>> from django.contrib.auth import get_user_model
+>>> u = get_user_model().objects.get(username='monuser')
+>>> u.totpdevice_set.all().delete()      # supprime la 2FA
+>>> u.staticdevice_set.all().delete()    # et les codes de secours
+```
+
+Déverrouiller un compte verrouillé par axes :
+`python manage.py axes_reset_username monuser` (ou `axes_reset` pour tout).
+
+URL de l'admin : `ADMIN_URL` dans `.env` (défaut `admin/`). Les endpoints
+`/api/schema/` et `/api/docs/` n'existent qu'en `DEBUG`.
+
 ## Déploiement VPS Ubuntu (Gunicorn + Nginx + PostgreSQL + HTTPS)
 
 ```bash
@@ -128,9 +161,17 @@ WantedBy=multi-user.target
 ```nginx
 server {
     server_name exemple.com;
+
+    # En-têtes de sécurité (CSP : ajuster si analytics externe activé)
+    add_header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header X-Content-Type-Options "nosniff" always;
+
     location /api/ { proxy_pass http://127.0.0.1:8000; proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for; proxy_set_header X-Forwarded-Proto $scheme; proxy_set_header Host $host; }
-    location /media/ { alias /srv/portfolio/media/; }
-    location / { root /srv/portfolio/front; try_files $uri /index.html; }
+    location /media/ { alias /srv/portfolio/media/; add_header Content-Disposition "inline"; }
+    location /assets/ { root /srv/portfolio/front; add_header Cache-Control "public, immutable, max-age=31536000"; }
+    location / { root /srv/portfolio/front; try_files $uri /index.html; add_header Cache-Control "no-cache"; }
 }
 ```
 
