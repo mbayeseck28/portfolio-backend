@@ -1,0 +1,10 @@
+"""Endpoint de santé pour la supervision (uptime, load balancer)."""
+
+from django.db import connection
+from django.http import JsonResponse
+
+
+def health(_request):
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT 1")
+    return JsonResponse({"status": "ok", "db": "ok"})

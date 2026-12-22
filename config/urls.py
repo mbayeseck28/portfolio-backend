@@ -9,6 +9,7 @@ from apps.analytics.urls import urlpatterns as analytics_admin_urls
 from apps.blog.urls import admin_router as blog_admin
 from apps.career.urls import admin_router as career_admin
 from apps.contact.urls import admin_router as contact_admin
+from apps.core.views import health
 from apps.projects.urls import admin_router as projects_admin
 from apps.siteconfig.urls import admin_router as siteconfig_admin
 from apps.siteconfig.views import AdminSiteSettingsView
@@ -27,6 +28,7 @@ urlpatterns = [
     path("api/", include("apps.career.urls")),
     path("api/", include("apps.blog.urls")),
     path("api/", include("apps.contact.urls")),
+    path("api/health/", health),
     path("api/", include("apps.accounts.urls")),
     # API staff
     path("api/admin/settings/", AdminSiteSettingsView.as_view(), name="admin-settings"),
