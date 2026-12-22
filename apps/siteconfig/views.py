@@ -1,10 +1,15 @@
 from rest_framework import viewsets
 from rest_framework.exceptions import NotFound
-from rest_framework.generics import RetrieveAPIView
+from rest_framework.generics import RetrieveAPIView, RetrieveUpdateAPIView
 from rest_framework.permissions import AllowAny
 
+from apps.core.permissions import IsStaffUser
 from apps.siteconfig.models import Principle, Service, SiteSettings, Testimonial
 from apps.siteconfig.serializers import (
+    AdminPrincipleSerializer,
+    AdminServiceSerializer,
+    AdminSiteSettingsSerializer,
+    AdminTestimonialSerializer,
     PrincipleSerializer,
     ServiceSerializer,
     SiteSettingsSerializer,
@@ -48,3 +53,34 @@ class TestimonialViewSet(viewsets.ReadOnlyModelViewSet):
 
     def get_queryset(self):
         return Testimonial.objects.filter(published=True)
+
+
+class AdminSiteSettingsView(RetrieveUpdateAPIView):
+    """GET/PATCH /api/admin/settings/ — singleton, multipart portrait/CV."""
+
+    permission_classes = [IsStaffUser]
+    serializer_class = AdminSiteSettingsSerializer
+
+    def get_object(self):
+        obj = SiteSettings.load()
+        if obj is None:
+            raise NotFound("Paramètres du site non initialisés.")
+        return obj
+
+
+class AdminServiceViewSet(viewsets.ModelViewSet):
+    permission_classes = [IsStaffUser]
+    serializer_class = AdminServiceSerializer
+    queryset = Service.objects.all()
+
+
+class AdminPrincipleViewSet(viewsets.ModelViewSet):
+    permission_classes = [IsStaffUser]
+    serializer_class = AdminPrincipleSerializer
+    queryset = Principle.objects.all()
+
+
+class AdminTestimonialViewSet(viewsets.ModelViewSet):
+    permission_classes = [IsStaffUser]
+    serializer_class = AdminTestimonialSerializer
+    queryset = Testimonial.objects.all()

@@ -34,3 +34,35 @@ class SkillSerializer(serializers.ModelSerializer):
             if p.slug != p.id:
                 out.append(p.slug)
         return out
+
+
+class AdminSkillSerializer(serializers.ModelSerializer):
+    related_skills = serializers.PrimaryKeyRelatedField(
+        many=True, queryset=Skill.objects.all(), required=False
+    )
+    associated_projects = serializers.SerializerMethodField(read_only=True)
+
+    class Meta:
+        model = Skill
+        fields = (
+            "id",
+            "name",
+            "category",
+            "category_label_fr",
+            "category_label_en",
+            "description_fr",
+            "description_en",
+            "icon",
+            "related_skills",
+            "associated_projects",
+            "order",
+            "published",
+        )
+
+    def get_associated_projects(self, obj) -> list[str]:
+        return [p.id for p in obj.projects.all()]
+
+    def update(self, instance, validated_data):
+        # La PK sert d'identifiant stable (contrat front) : pas de renommage.
+        validated_data.pop("id", None)
+        return super().update(instance, validated_data)

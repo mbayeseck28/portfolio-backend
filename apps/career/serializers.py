@@ -1,6 +1,8 @@
 from rest_framework import serializers
 
 from apps.career.models import Education, Experience
+from apps.core.fields import MonthDateField
+from apps.skills.models import Skill
 
 
 def month_or_none(value):
@@ -78,3 +80,75 @@ class EducationSerializer(serializers.ModelSerializer):
 
     def get_end_date(self, obj) -> str | None:
         return month_or_none(obj.end_date)
+
+
+# ---------- Admin ----------
+
+
+class AdminExperienceSerializer(serializers.ModelSerializer):
+    start_date = MonthDateField(required=False, allow_null=True)
+    end_date = MonthDateField(required=False, allow_null=True)
+    technologies = serializers.PrimaryKeyRelatedField(
+        many=True, queryset=Skill.objects.all(), required=False
+    )
+
+    class Meta:
+        model = Experience
+        fields = (
+            "id",
+            "organization",
+            "logo",
+            "start_date",
+            "end_date",
+            "technologies",
+            "order",
+            "published",
+            "role_fr",
+            "role_en",
+            "location_fr",
+            "location_en",
+            "contract_type_fr",
+            "contract_type_en",
+            "period_label_fr",
+            "period_label_en",
+            "type_fr",
+            "type_en",
+            "description_fr",
+            "description_en",
+            "highlights_fr",
+            "highlights_en",
+            "achievements_fr",
+            "achievements_en",
+        )
+        read_only_fields = ("id",)
+
+
+class AdminEducationSerializer(serializers.ModelSerializer):
+    start_date = MonthDateField(required=False, allow_null=True)
+    end_date = MonthDateField(required=False, allow_null=True)
+
+    class Meta:
+        model = Education
+        fields = (
+            "id",
+            "kind",
+            "institution",
+            "logo",
+            "start_date",
+            "end_date",
+            "order",
+            "published",
+            "degree_fr",
+            "degree_en",
+            "field_fr",
+            "field_en",
+            "location_fr",
+            "location_en",
+            "period_label_fr",
+            "period_label_en",
+            "description_fr",
+            "description_en",
+            "topics_fr",
+            "topics_en",
+        )
+        read_only_fields = ("id",)

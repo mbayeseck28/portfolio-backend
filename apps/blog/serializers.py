@@ -50,3 +50,31 @@ class ArticleListSerializer(serializers.ModelSerializer):
 class ArticleDetailSerializer(ArticleListSerializer):
     class Meta(ArticleListSerializer.Meta):
         fields = (*ArticleListSerializer.Meta.fields, "content")
+
+
+# ---------- Admin ----------
+
+
+class AdminArticleSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Article
+        fields = (
+            "id",
+            "slug",
+            "published_at",
+            "featured",
+            "published",
+            "cover_image",
+            "views",
+            "title_fr",
+            "title_en",
+            "summary_fr",
+            "summary_en",
+            "category_fr",
+            "category_en",
+            "tags_fr",
+            "tags_en",
+            "content_fr",
+            "content_en",
+        )
+        read_only_fields = ("id", "views")

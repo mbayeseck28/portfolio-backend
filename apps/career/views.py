@@ -2,7 +2,13 @@ from rest_framework import viewsets
 from rest_framework.permissions import AllowAny
 
 from apps.career.models import Education, Experience
-from apps.career.serializers import EducationSerializer, ExperienceSerializer
+from apps.career.serializers import (
+    AdminEducationSerializer,
+    AdminExperienceSerializer,
+    EducationSerializer,
+    ExperienceSerializer,
+)
+from apps.core.permissions import IsStaffUser
 
 
 class ExperienceViewSet(viewsets.ReadOnlyModelViewSet):
@@ -19,3 +25,15 @@ class EducationViewSet(viewsets.ReadOnlyModelViewSet):
 
     def get_queryset(self):
         return Education.objects.filter(published=True)
+
+
+class AdminExperienceViewSet(viewsets.ModelViewSet):
+    permission_classes = [IsStaffUser]
+    serializer_class = AdminExperienceSerializer
+    queryset = Experience.objects.prefetch_related("technologies")
+
+
+class AdminEducationViewSet(viewsets.ModelViewSet):
+    permission_classes = [IsStaffUser]
+    serializer_class = AdminEducationSerializer
+    queryset = Education.objects.all()

@@ -3,6 +3,11 @@ from rest_framework import serializers
 from apps.siteconfig.models import Principle, Service, SiteSettings, Testimonial
 
 
+def _tr(*fields):
+    """Colonnes de traduction explicites (title_fr, title_en, …)."""
+    return tuple(f"{f}_{lang}" for f in fields for lang in ("fr", "en"))
+
+
 class SiteSettingsSerializer(serializers.ModelSerializer):
     portrait_url = serializers.SerializerMethodField()
     resume_url = serializers.SerializerMethodField()
@@ -64,3 +69,77 @@ class TestimonialSerializer(serializers.ModelSerializer):
     class Meta:
         model = Testimonial
         fields = ("id", "quote", "author", "role", "company")
+
+
+# ---------- Admin (écriture staff, colonnes de traduction explicites) ----------
+
+
+class AdminSiteSettingsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SiteSettings
+        fields = (
+            "id",
+            "name",
+            "email",
+            "github",
+            "linkedin",
+            "availability_status",
+            "portrait",
+            "resume_file_name",
+            *_tr(
+                "role",
+                "focus",
+                "location",
+                "availability_badge",
+                "availability_label",
+                "availability_details",
+                "biography",
+                "hero_greeting",
+                "hero_title",
+                "hero_presentation",
+                "hero_secondary",
+                "hero_specialties",
+                "footer_bio",
+                "resume",
+            ),
+        )
+        read_only_fields = ("id",)
+
+
+class AdminServiceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Service
+        fields = (
+            "id",
+            "slug",
+            "order",
+            "published",
+            *_tr("title", "description", "tag"),
+        )
+        read_only_fields = ("id",)
+
+
+class AdminPrincipleSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Principle
+        fields = (
+            "id",
+            "number",
+            "order",
+            "published",
+            *_tr("title", "tagline", "description", "concrete_application"),
+        )
+        read_only_fields = ("id",)
+
+
+class AdminTestimonialSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Testimonial
+        fields = (
+            "id",
+            "author",
+            "order",
+            "published",
+            *_tr("quote", "role", "company"),
+        )
+        read_only_fields = ("id",)

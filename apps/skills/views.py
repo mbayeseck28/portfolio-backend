@@ -2,9 +2,10 @@ from django.db.models import Prefetch
 from rest_framework import viewsets
 from rest_framework.permissions import AllowAny
 
+from apps.core.permissions import IsStaffUser
 from apps.projects.models import Project
 from apps.skills.models import Skill
-from apps.skills.serializers import SkillSerializer
+from apps.skills.serializers import AdminSkillSerializer, SkillSerializer
 
 
 class SkillViewSet(viewsets.ReadOnlyModelViewSet):
@@ -22,3 +23,9 @@ class SkillViewSet(viewsets.ReadOnlyModelViewSet):
         if category := self.request.query_params.get("category"):
             qs = qs.filter(category=category)
         return qs.order_by("order", "id")
+
+
+class AdminSkillViewSet(viewsets.ModelViewSet):
+    permission_classes = [IsStaffUser]
+    serializer_class = AdminSkillSerializer
+    queryset = Skill.objects.prefetch_related("related_skills", "projects")
