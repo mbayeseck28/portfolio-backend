@@ -1,11 +1,13 @@
 from rest_framework import serializers
 
+from apps.core.images import image_srcset
 from apps.projects.models import Project, ProjectImage
 from apps.skills.models import Skill
 
 
 class ProjectListSerializer(serializers.ModelSerializer):
     cover_image = serializers.SerializerMethodField()
+    cover_srcset = serializers.SerializerMethodField()
     screenshots = serializers.SerializerMethodField()
     tech_stack = serializers.SerializerMethodField()
 
@@ -22,6 +24,7 @@ class ProjectListSerializer(serializers.ModelSerializer):
             "period",
             "featured",
             "cover_image",
+            "cover_srcset",
             "screenshots",
             "summary",
             "role",
@@ -33,6 +36,9 @@ class ProjectListSerializer(serializers.ModelSerializer):
 
     def get_cover_image(self, obj) -> str:
         return obj.cover_image.url if obj.cover_image else ""
+
+    def get_cover_srcset(self, obj) -> str:
+        return image_srcset(obj.cover_image)
 
     def get_screenshots(self, obj) -> list[str]:
         return [s.image.url for s in obj.screenshots.all() if s.image]
@@ -62,7 +68,9 @@ class ProjectDetailSerializer(ProjectListSerializer):
 
     def get_screenshot_details(self, obj) -> list[dict]:
         return [
-            {"url": s.image.url, "caption": s.caption} for s in obj.screenshots.all() if s.image
+            {"url": s.image.url, "srcset": image_srcset(s.image), "caption": s.caption}
+            for s in obj.screenshots.all()
+            if s.image
         ]
 
 

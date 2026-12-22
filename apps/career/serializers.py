@@ -2,6 +2,7 @@ from rest_framework import serializers
 
 from apps.career.models import Education, Experience
 from apps.core.fields import MonthDateField
+from apps.core.images import image_srcset
 from apps.skills.models import Skill
 
 
@@ -11,6 +12,7 @@ def month_or_none(value):
 
 class ExperienceSerializer(serializers.ModelSerializer):
     logo_url = serializers.SerializerMethodField()
+    logo_srcset = serializers.SerializerMethodField()
     start_date = serializers.SerializerMethodField()
     end_date = serializers.SerializerMethodField()
     period = serializers.CharField(source="period_label")
@@ -22,6 +24,7 @@ class ExperienceSerializer(serializers.ModelSerializer):
             "id",
             "organization",
             "logo_url",
+            "logo_srcset",
             "role",
             "location",
             "contract_type",
@@ -39,6 +42,9 @@ class ExperienceSerializer(serializers.ModelSerializer):
     def get_logo_url(self, obj) -> str:
         return obj.logo.url if obj.logo else ""
 
+    def get_logo_srcset(self, obj) -> str:
+        return image_srcset(obj.logo)
+
     def get_start_date(self, obj) -> str | None:
         return month_or_none(obj.start_date)
 
@@ -51,6 +57,7 @@ class ExperienceSerializer(serializers.ModelSerializer):
 
 class EducationSerializer(serializers.ModelSerializer):
     logo_url = serializers.SerializerMethodField()
+    logo_srcset = serializers.SerializerMethodField()
     start_date = serializers.SerializerMethodField()
     end_date = serializers.SerializerMethodField()
     period = serializers.CharField(source="period_label")
@@ -62,6 +69,7 @@ class EducationSerializer(serializers.ModelSerializer):
             "kind",
             "institution",
             "logo_url",
+            "logo_srcset",
             "degree",
             "field",
             "location",
@@ -74,6 +82,9 @@ class EducationSerializer(serializers.ModelSerializer):
 
     def get_logo_url(self, obj) -> str:
         return obj.logo.url if obj.logo else ""
+
+    def get_logo_srcset(self, obj) -> str:
+        return image_srcset(obj.logo)
 
     def get_start_date(self, obj) -> str | None:
         return month_or_none(obj.start_date)

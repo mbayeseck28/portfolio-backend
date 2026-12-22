@@ -169,7 +169,15 @@ server {
     add_header X-Content-Type-Options "nosniff" always;
 
     location /api/ { proxy_pass http://127.0.0.1:8000; proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for; proxy_set_header X-Forwarded-Proto $scheme; proxy_set_header Host $host; }
-    location /media/ { alias /srv/portfolio/media/; add_header Content-Disposition "inline"; }
+    # /media : fichiers uploadés (webp/pdf uniquement) — jamais exécutables,
+    # jamais HTML (anti-XSS via fichier renommé .html ou similaire)
+    location ~ ^/media/.*\.(php|phtml|pl|py|cgi|exe|sh|svg|html?|js)$ { return 404; }
+    location /media/ {
+        alias /srv/portfolio/media/;
+        add_header Content-Disposition "inline";
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Content-Security-Policy "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'" always;
+    }
     location /assets/ { root /srv/portfolio/front; add_header Cache-Control "public, immutable, max-age=31536000"; }
     location / { root /srv/portfolio/front; try_files $uri /index.html; add_header Cache-Control "no-cache"; }
 }

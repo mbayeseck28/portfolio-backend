@@ -3,6 +3,7 @@ from django.utils.formats import date_format
 from rest_framework import serializers
 
 from apps.blog.models import Article
+from apps.core.images import image_srcset
 
 
 def localized_date(value) -> str:
@@ -20,6 +21,7 @@ class ArticleListSerializer(serializers.ModelSerializer):
     read_time = serializers.SerializerMethodField()
     date = serializers.SerializerMethodField()
     cover_image = serializers.SerializerMethodField()
+    cover_srcset = serializers.SerializerMethodField()
 
     class Meta:
         model = Article
@@ -35,6 +37,7 @@ class ArticleListSerializer(serializers.ModelSerializer):
             "featured",
             "views",
             "cover_image",
+            "cover_srcset",
         )
 
     def get_read_time(self, obj) -> str:
@@ -45,6 +48,9 @@ class ArticleListSerializer(serializers.ModelSerializer):
 
     def get_cover_image(self, obj) -> str:
         return obj.cover_image.url if obj.cover_image else ""
+
+    def get_cover_srcset(self, obj) -> str:
+        return image_srcset(obj.cover_image)
 
 
 class ArticleDetailSerializer(ArticleListSerializer):

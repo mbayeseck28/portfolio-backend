@@ -20,7 +20,7 @@ def png_bytes(size=(2400, 1800), color=(255, 0, 0)):
 def test_image_is_converted_to_webp_and_resized():
     source = SimpleUploadedFile("capture.png", png_bytes(), content_type="image/png")
     converted = image_to_webp(source)
-    assert converted.name == "capture.webp"
+    assert converted.name.endswith(".webp")
     with Image.open(converted) as img:
         assert img.format == "WEBP"
         assert max(img.size) <= 1600

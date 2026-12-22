@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     "apps.contact",
     "apps.accounts",
     "apps.analytics",
+    "django_cleanup.apps.CleanupConfig",  # supprime l'ancien fichier au remplacement/suppression
 ]
 
 MIDDLEWARE = [

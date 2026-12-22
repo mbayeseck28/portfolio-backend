@@ -5,7 +5,7 @@ rotation EXIF et encode en WebP qualité `IMAGE_WEBP_QUALITY`.
 """
 
 from io import BytesIO
-from pathlib import Path
+from uuid import uuid4
 
 from django.conf import settings
 from django.core.files.base import ContentFile
@@ -29,8 +29,53 @@ def image_to_webp(image_file, *, max_px=None, quality=None) -> ContentFile:
         buffer = BytesIO()
         img.save(buffer, "WEBP", quality=quality)
 
-    original = Path(image_file.name or "image").stem
-    return ContentFile(buffer.getvalue(), name=f"{original}.webp")
+    # Nom aléatoire : pas de fuite du nom d'origine ni de collision.
+    return ContentFile(buffer.getvalue(), name=f"{uuid4().hex}.webp")
+
+
+# Largeurs des variantes générées (px) pour le srcset côté front.
+IMAGE_VARIANT_WIDTHS = (400, 800, 1600)
+
+
+def _variant_name(original_name: str, width: int) -> str:
+    stem = original_name.rsplit(".", 1)[0]
+    return f"{stem}_w{width}.webp"
+
+
+def save_image_variants(field_file) -> None:
+    """Génère les variantes `_w{400,800,1600}.webp` à côté du fichier WebP final."""
+    if not field_file or not field_file.name.lower().endswith(".webp"):
+        return
+    field_file.open("rb")
+    try:
+        with Image.open(field_file) as img:
+            if img.mode not in ("RGB", "L"):
+                img = img.convert("RGB")
+            for width in IMAGE_VARIANT_WIDTHS:
+                if img.width <= width:
+                    continue
+                variant = img.copy()
+                variant.thumbnail((width, width), Image.LANCZOS)
+                buf = BytesIO()
+                variant.save(buf, "WEBP", quality=settings.IMAGE_WEBP_QUALITY)
+                field_file.storage.save(
+                    _variant_name(field_file.name, width),
+                    ContentFile(buf.getvalue()),
+                )
+    finally:
+        field_file.close()
+
+
+def image_srcset(field_file) -> str:
+    """Retourne la chaîne `srcset` des variantes existantes ("" si aucune)."""
+    if not field_file:
+        return ""
+    parts = []
+    for width in IMAGE_VARIANT_WIDTHS:
+        name = _variant_name(field_file.name, width)
+        if field_file.storage.exists(name):
+            parts.append(f"{field_file.storage.url(name)} {width}w")
+    return ", ".join(parts)
 
 
 def convert_field_to_webp(field_file) -> None:
@@ -45,3 +90,4 @@ def convert_field_to_webp(field_file) -> None:
         return
     converted = image_to_webp(field_file)
     field_file.save(converted.name, converted, save=False)
+    save_image_variants(field_file)

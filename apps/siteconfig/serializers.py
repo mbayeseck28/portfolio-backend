@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from apps.core.images import image_srcset
 from apps.siteconfig.models import Principle, Service, SiteSettings, Testimonial
 
 
@@ -10,6 +11,7 @@ def _tr(*fields):
 
 class SiteSettingsSerializer(serializers.ModelSerializer):
     portrait_url = serializers.SerializerMethodField()
+    portrait_srcset = serializers.SerializerMethodField()
     resume_url = serializers.SerializerMethodField()
     resume_file_name = serializers.SerializerMethodField()
 
@@ -35,12 +37,16 @@ class SiteSettingsSerializer(serializers.ModelSerializer):
             "hero_specialties",
             "footer_bio",
             "portrait_url",
+            "portrait_srcset",
             "resume_url",
             "resume_file_name",
         )
 
     def get_portrait_url(self, obj) -> str:
         return obj.portrait.url if obj.portrait else ""
+
+    def get_portrait_srcset(self, obj) -> str:
+        return image_srcset(obj.portrait)
 
     def get_resume_url(self, obj) -> str:
         return obj.resume.url if obj.resume else ""
