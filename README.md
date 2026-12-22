@@ -191,7 +191,8 @@ server {
         add_header Content-Security-Policy "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'" always;
     }
     location /assets/ { root /srv/portfolio/front; add_header Cache-Control "public, immutable, max-age=31536000"; }
-    location / { root /srv/portfolio/front; try_files $uri /index.html; add_header Cache-Control "no-cache"; }
+    # Pages prérendues (npm run prerender) servies en priorité, sinon SPA.
+    location / { root /srv/portfolio/front; try_files $uri $uri/index.html $uri.html /index.html; add_header Cache-Control "no-cache"; }
 }
 ```
 
