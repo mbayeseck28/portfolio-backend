@@ -25,6 +25,14 @@ INSTALLED_APPS = [
     "corsheaders",
     "drf_spectacular",
     "apps.core",
+    "apps.siteconfig",
+    "apps.skills",
+    "apps.projects",
+    "apps.career",
+    "apps.blog",
+    "apps.contact",
+    "apps.accounts",
+    "apps.analytics",
 ]
 
 MIDDLEWARE = [
