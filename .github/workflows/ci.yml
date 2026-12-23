@@ -36,5 +36,12 @@ jobs:
         run: python manage.py check --fail-level WARNING
       - name: pytest
         run: pytest -q
+      - name: check_content smoke (garde-fou contenu)
+        # 0 = contenu complet, 1 = placeholders détectés (état attendu des
+        # données seed) — le job ne casse que sur un crash (exit >= 2).
+        run: |
+          python manage.py migrate --run-syncdb -q
+          python manage.py seed_portfolio
+          python manage.py check_content || test $? -eq 1
       - name: pip-audit (vulnérabilités connues)
         run: pip-audit
