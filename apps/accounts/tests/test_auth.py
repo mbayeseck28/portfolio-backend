@@ -237,6 +237,26 @@ def test_axes_records_forwarded_ip(api_client, staff_user, settings):
     assert AccessAttempt.objects.filter(ip_address="203.0.113.9").exists()
 
 
+def test_axes_ignores_client_forged_xff(api_client, staff_user, settings):
+    """Un X-Forwarded-For forgé par le client ne bypass pas le verrouillage :
+    Nginx complète l'en-tête avec REMOTE_ADDR — le hop de droite, celui
+    qu'utilise client_ip — est l'IP réelle, pas l'entrée forgée."""
+    from axes.models import AccessAttempt
+
+    settings.AXES_CLIENT_IP_CALLABLE = "apps.core.security.client_ip"
+    settings.AXES_IPWARE_PROXY_COUNT = 1
+    # Ce que Nginx transmet quand le client envoie XFF: "9.9.9.9" :
+    # "9.9.9.9, <IP réelle>" — l'entrée forgée est en tête, la réelle à droite.
+    api_client.post(
+        "/api/auth/login/",
+        {"username": "admin", "password": "wrong"},
+        format="json",
+        HTTP_X_FORWARDED_FOR="9.9.9.9, 198.51.100.23",
+    )
+    assert AccessAttempt.objects.filter(ip_address="198.51.100.23").exists()
+    assert not AccessAttempt.objects.filter(ip_address="9.9.9.9").exists()
+
+
 # ---------- Commande d'enrôlement hors ligne ----------
 
 

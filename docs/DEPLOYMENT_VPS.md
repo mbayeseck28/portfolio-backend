@@ -97,12 +97,23 @@ server {
         root /srv/portfolio/front;
         try_files $uri $uri/index.html $uri.html /index.html;
         add_header Cache-Control "no-cache";
+        # CSP — testée en local (scripts/csp-check.mts) : 0 violation, clair+sombre,
+        # toutes les routes. Le hash SHA-256 autorise le script thème inline d'index.html
+        # (anti-flash) ; JSON-LD et __PRERENDERED__ sont inertes (pas besoin de droit script).
+        # Si le script thème d'index.html change → recalculer : sha256 du contenu exact.
+        add_header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-0VgCTLutVGH5K6zEujMSN6s6ELE6W3kZC8GWeSt2qSU='; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" always;
+        add_header X-Content-Type-Options nosniff;
+        add_header Referrer-Policy "strict-origin-when-cross-origin";
     }
 }
 server { listen 80; server_name mbayeseck.com www.mbayeseck.com; return 301 https://$host$request_uri; }
 ```
 
 `robots.txt` phase 1 (`/srv/portfolio/front/robots.txt`) : `User-agent: *\nDisallow: /` — remplacer par `Disallow: /admin/` à la bascule.
+
+> **Analytics** : si `VITE_PLAUSIBLE_DOMAIN` est activé, `src/utils/analytics.ts` injecte `https://plausible.io/js/script.js` → ajouter `https://plausible.io` à `script-src` et `connect-src` de la CSP (sinon le script est bloqué). Inactif par défaut.
+>
+> **Hash CSP** : `'sha256-0VgCTLutVGH5K6zEujMSN6s6ELE6W3kZC8GWeSt2qSU='` = SHA-256 Base64 du script thème d'`index.html`. Le recomparer après tout changement du prérendu/index.html : `node -e "const s=require('fs').readFileSync('dist/index.html','utf8');const m=s.match(/<script>([\s\S]*?)<\/script>/);console.log('sha256-'+require('crypto').createHash('sha256').update(m[1]).digest('base64'))"`.
 
 ## 4b. Durcissement réseau
 
@@ -176,8 +187,25 @@ bantime = 3600
 ### IP réelle du visiteur (axes + throttles)
 
 `prod.py` lit `X-Forwarded-For` via `AXES_CLIENT_IP_CALLABLE` +
-`AXES_IPWARE_PROXY_COUNT` ; DRF via `NUM_PROXIES`. Nginx envoie déjà
-`X-Forwarded-For $proxy_add_x_forwarded_for` — la conf ci-dessus suffit.
+`AXES_IPWARE_PROXY_COUNT` ; DRF via `NUM_PROXIES`.
+
+**Directive exacte** — l'en-tête doit être *complété*, pas repris du
+client :
+
+```nginx
+proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+```
+
+`$proxy_add_x_forwarded_for` = XFF du client **+ REMOTE_ADDR ajouté en
+dernière position**. Un client qui forge `X-Forwarded-For: 9.9.9.9`
+produit « 9.9.9.9, <IP réelle> » : `client_ip` lit le dernier hop —
+l'IP réelle — l'entrée forgée est ignorée (prouvé par
+`test_axes_ignores_client_forged_xff` : `AccessAttempt` enregistre
+l'IP réelle, jamais la forgée). Variante encore plus stricte :
+
+```nginx
+proxy_set_header X-Forwarded-For $remote_addr;   # jette tout XFF entrant
+```
 
 ### Variante Cloudflare devant le VPS
 

@@ -13,3 +13,4 @@ htmlcov/
 # OpenAPI genere a la demande
 schema.yml
 schema.json
+restore-tmp/
