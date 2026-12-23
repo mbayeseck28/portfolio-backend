@@ -104,6 +104,109 @@ server { listen 80; server_name mbayeseck.com www.mbayeseck.com; return 301 http
 
 `robots.txt` phase 1 (`/srv/portfolio/front/robots.txt`) : `User-agent: *\nDisallow: /` — remplacer par `Disallow: /admin/` à la bascule.
 
+## 4b. Durcissement réseau
+
+### Rate limiting Nginx (1re ligne, devant le throttle DRF)
+
+Dans le bloc `http {}` (`/etc/nginx/nginx.conf`) :
+
+```nginx
+limit_req_zone $binary_remote_addr zone=portfolio_auth:10m rate=5r/m;
+limit_req_zone $binary_remote_addr zone=portfolio_contact:10m rate=2r/m;
+```
+
+Dans le `server {}` du site :
+
+```nginx
+location = /api/auth/login/ {
+    limit_req zone=portfolio_auth burst=3 nodelay;
+    limit_req_status 429;
+    proxy_pass http://127.0.0.1:8000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+}
+location = /api/contact/ {
+    limit_req zone=portfolio_contact burst=2 nodelay;
+    limit_req_status 429;
+    proxy_pass http://127.0.0.1:8000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+}
+```
+
+### Pare-feu : UFW (SSH par clé uniquement avant)
+
+```bash
+# Vérifier d'abord : PasswordAuthentication no + clé installée, sinon lockout.
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow 22/tcp comment 'ssh'
+sudo ufw allow 80/tcp comment 'http -> https'
+sudo ufw allow 443/tcp comment 'https'
+sudo ufw enable
+```
+
+### fail2ban — jail Nginx pour les scans /admin/ et les 429 répétés
+
+`/etc/fail2ban/filter.d/portfolio-nginx.conf` :
+
+```ini
+[Definition]
+# Sondes WordPress/scanners et accès directs à l'URL admin obscurcie ratée
+failregex = ^<HOST> .* "(GET|POST|HEAD) /(wp-|xmlrpc|\.env|\.git|phpmyadmin|vendor/|server-status)
+            ^<HOST> .* "POST /api/auth/login/" .*" 429
+ignoreregex =
+```
+
+`/etc/fail2ban/jail.d/portfolio.conf` :
+
+```ini
+[portfolio-nginx]
+enabled = true
+port = http,https
+filter = portfolio-nginx
+logpath = /var/log/nginx/access.log
+maxretry = 5
+findtime = 600
+bantime = 3600
+```
+
+### IP réelle du visiteur (axes + throttles)
+
+`prod.py` lit `X-Forwarded-For` via `AXES_CLIENT_IP_CALLABLE` +
+`AXES_IPWARE_PROXY_COUNT` ; DRF via `NUM_PROXIES`. Nginx envoie déjà
+`X-Forwarded-For $proxy_add_x_forwarded_for` — la conf ci-dessus suffit.
+
+### Variante Cloudflare devant le VPS
+
+```nginx
+# Dans server {} — Cloudflare est le 1er proxy de confiance, Nginx le 2e
+set_real_ip_from 173.245.48.0/20;   # plages CF à jour : https://www.cloudflare.com/ips/
+set_real_ip_from 103.21.244.0/22;
+set_real_ip_from 103.22.200.0/22;
+set_real_ip_from 103.31.4.0/22;
+set_real_ip_from 141.101.64.0/18;
+set_real_ip_from 108.162.192.0/18;
+set_real_ip_from 190.93.240.0/20;
+set_real_ip_from 188.114.96.0/20;
+set_real_ip_from 197.234.240.0/22;
+set_real_ip_from 198.41.128.0/17;
+set_real_ip_from 162.158.0.0/15;
+set_real_ip_from 104.16.0.0/13;
+set_real_ip_from 104.24.0.0/14;
+set_real_ip_from 172.64.0.0/13;
+set_real_ip_from 131.0.72.0/22;
+# ... + les plages IPv6 publiées par Cloudflare
+real_ip_header CF-Connecting-IP;
+```
+
+`.env` côté Django : `AXES_PROXY_COUNT=2` (Cloudflare + Nginx). Avec
+`real_ip_header` actif, Nginx réécrit `REMOTE_ADDR` à l'IP du visiteur et
+le `X-Forwarded-For` envoyé à Gunicorn contient « client, client » — les
+deux hops de confiance mènent au bon client. `NUM_PROXIES` DRF reste 1.
+
 ## 5. Certbot
 
 ```bash
@@ -145,7 +248,7 @@ DEFAULT_FROM_EMAIL=noreply@mbayeseck.com
 
 ## 7. Variables de production (sans les secrets)
 
-`SECRET_KEY` · `DEBUG=False` · `DJANGO_SETTINGS_MODULE=config.settings.prod` · `ALLOWED_HOSTS=mbayeseck.com,www.mbayeseck.com` · `CSRF_TRUSTED_ORIGINS=https://mbayeseck.com,https://www.mbayeseck.com` · `CORS_ALLOWED_ORIGINS=` (vide — même domaine) · `DATABASE_URL` · `ADMIN_URL=<chemin-obscurci>/` · `EMAIL_*` (§6) · `DEFAULT_FROM_EMAIL` · `AXES_*` si surchargés.
+`SECRET_KEY` · `DEBUG=False` · `DJANGO_SETTINGS_MODULE=config.settings.prod` · `ALLOWED_HOSTS=mbayeseck.com,www.mbayeseck.com` · `CSRF_TRUSTED_ORIGINS=https://mbayeseck.com,https://www.mbayeseck.com` · `CORS_ALLOWED_ORIGINS=` (vide — même domaine) · `DATABASE_URL` · `ADMIN_URL=<chemin-obscurci>/` · `EMAIL_*` (§6) · `DEFAULT_FROM_EMAIL` · `AXES_PROXY_COUNT=1` (2 si Cloudflare, §4b).
 
 Vérifications : `manage.py check --deploy` + `check_content` + `curl -I https://mbayeseck.com/api/health/`.
 
