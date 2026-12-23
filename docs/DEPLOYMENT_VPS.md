@@ -284,21 +284,49 @@ Vérifications : `manage.py check --deploy` + `check_content` + `curl -I https:/
 
 Cron quotidien `/srv/portfolio/backup.sh` :
 
+`/srv/portfolio/backup.sh` complet — dump + media + copie chiffrée hors serveur
+(rclone → stockage objet) + rétention + alerte échec :
+
 ```bash
-pg_dump -Fc portfolio > /srv/backups/portfolio-$(date +%F).dump
-tar czf /srv/backups/media-$(date +%F).tgz -C /srv/portfolio/api media
-find /srv/backups -mtime +30 -delete
+#!/usr/bin/env bash
+# backup.sh — cron quotidien (ex: 0 3 * * * /srv/portfolio/backup.sh)
+# Prérequis : `rclone config` → remote "backup" (S3/Backblaze B2/Scaleway OS).
+# rclone chiffre au repos si remote crypt: configuré — sinon activer le
+# chiffrement côté bucket (SSE) et garder le bucket PRIVÉ.
+set -euo pipefail
+DATE=$(date +%F)
+DIR=/srv/backups
+HC_FAIL="https://hc-ping.com/<uuid>/fail"   # Healthchecks.io (ou équivalent)
+HC_OK="https://hc-ping.com/<uuid>"
+
+trap 'curl -fsS -m 10 "$HC_FAIL" >/dev/null || true' ERR
+
+mkdir -p "$DIR"
+pg_dump -Fc portfolio > "$DIR/portfolio-$DATE.dump"
+tar czf "$DIR/media-$DATE.tgz" -C /srv/portfolio/api media
+
+# Copie hors serveur : si le VPS brûle, la sauvegarde locale brûle avec.
+rclone copy "$DIR" backup:portfolio-backups --include "*-$DATE.*"
+
+# Rétention : 30 jours local + 90 jours distant (ajuster au stockage).
+find "$DIR" -mtime +30 -delete
+rclone delete --min-age 90d backup:portfolio-backups
+
+curl -fsS -m 10 "$HC_OK" >/dev/null   # pas de ping = alerte Healthchecks
 ```
 
-**Test de restauration à exécuter une fois par mois** (sinon la sauvegarde n'existe pas) :
+> **Contrainte de version PostgreSQL** : `pg_restore` accepte les dumps des
+> versions ≤ la sienne, mais **jamais** une version plus récente. Le dump
+> `-Fc` d'un PostgreSQL 16 ne peut être restauré que sur ≥16. Règle :
+> restaurer sur une version ≥ celle du serveur sauvegardé ; en cas de
+> migration majeure, `pg_upgrade` côté serveur puis nouvelle baseline de dump.
 
-```bash
-createdb -U postgres portfolio_restore
-pg_restore -U postgres -d portfolio_restore /srv/backups/portfolio-<date>.dump
-sudo -u postgres psql -c "SELECT count(*) FROM projects_project;" portfolio_restore  # > 0
-mkdir -p /tmp/media-restore && tar xzf /srv/backups/media-<date>.tgz -C /tmp/media-restore
-ls /tmp/media-restore | head   # fichiers présents
-dropdb -U postgres portfolio_restore
+**Test de restauration planifié** — le script `scripts/restore-test.sh` du dépôt
+fait tout : `pg_restore` dans une base temporaire → `manage.py check` →
+comptages → extraction media. Cron mensuel sur le VPS :
+
+```cron
+0 5 1 * * cd /srv/portfolio/api && SRC_DB=portfolio ./scripts/restore-test.sh >> /var/log/restore-test.log 2>&1 || curl -fsS -m 10 https://hc-ping.com/<uuid>/fail
 ```
 
 ## 9. Supervision
@@ -319,3 +347,66 @@ dropdb -U postgres portfolio_restore
 - [ ] Restauration testée une fois
 - [ ] Sonde `/api/health/` active
 - [ ] Soumettre `https://mbayeseck.com/sitemap.xml` à Search Console (générer si absent)
+
+## 11. Mise en place du pipeline de déploiement (une seule fois)
+
+Ordre exact — **l'API d'abord, le front ensuite** (le prérendu lit l'API live).
+
+### 11a. Dépôt backend privé (aujourd'hui : aucun remote)
+
+```bash
+# Sur GitHub : New repository "portfolio-backend" → PRIVATE, aucun README.
+cd portfolio-backend
+git remote add origin git@github.com:<toi>/portfolio-backend.git
+git push -u origin dev
+```
+
+### 11b. Clé de déploiement en lecture seule sur le VPS
+
+Le serveur doit pouvoir `git pull` le backend sans droit d'écriture :
+
+```bash
+# Sur le VPS, une fois :
+ssh-keygen -t ed25519 -f ~/.ssh/portfolio_deploy -N "" -C "deploy-portfolio"
+cat ~/.ssh/portfolio_deploy.pub   # → GitHub repo → Settings → Deploy keys → Add (READ-ONLY)
+cd /srv/portfolio/api && git remote set-url origin git@github.com:<toi>/portfolio-backend.git
+git pull --ff-only
+```
+
+### 11c. Secrets GitHub (repo portfolio-web → Settings → Secrets and variables → Actions → Environment « production »)
+
+| Secret | Contenu |
+|---|---|
+| `VPS_HOST` | IP ou domaine du VPS |
+| `VPS_USER` | utilisateur SSH de déploiement (pas root) |
+| `VPS_SSH_KEY` | clé privée ed25519 du runner (distincte de la deploy key backend) |
+
+### 11d. Droits minimaux de VPS_USER
+
+```bash
+sudo chown -R deploy:www-data /srv/portfolio/front /srv/portfolio/api
+# sudoers — UNE seule commande, rien d'autre :
+# /etc/sudoers.d/portfolio →
+deploy ALL=(root) NOPASSWD: /usr/bin/systemctl restart portfolio
+```
+
+Pas de `sudo` général, pas d'accès aux autres services.
+
+### 11e. GitHub Environment « production »
+
+Repo portfolio-web → Settings → Environments → New `production` →
+**Required reviewers : toi** → les 3 secrets ci-dessus rangés dans cet
+environnement (pas au niveau repo) → le job `deploy` attend ta validation.
+
+### 11f. Ordre du premier déploiement
+
+```bash
+# 1. API d'abord (manuel, première fois)
+git push origin dev                    # backend
+# sur le VPS : migrate + check_content vert + gunicorn up + /api/health/ ok
+
+# 2. Front ensuite
+git push origin refonte:production     # branche que le workflow construira
+# GitHub → Actions → "Deploy to VPS (manuel)" → Run workflow (branche production)
+# → approuver l'environnement → build+prerender vs API live → rsync → pull+migrate+restart
+```
