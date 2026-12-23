@@ -18,7 +18,7 @@ REQUIRED_BY_MODEL = {
     "blog.Article": ("title", "summary"),
     "skills.Skill": ("name",),
     "career.Experience": ("organization", "role"),
-    "career.Education": ("school", "degree"),
+    "career.Education": ("institution", "degree"),
     "siteconfig.Service": ("title", "description"),
     "siteconfig.Testimonial": ("quote", "author"),
     "siteconfig.Principle": ("title", "description"),
