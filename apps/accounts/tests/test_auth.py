@@ -132,3 +132,129 @@ def test_axes_lockout_after_failures(api_client, staff_user):
 
 def test_me_reports_otp_status(staff_client):
     assert staff_client.get("/api/auth/me/").json()["user"]["otpEnabled"] is False
+
+
+# ---------- 2FA obligatoire (enrôlement requis) ----------
+
+
+def test_staff_without_device_denied_admin_api(api_client, staff_user):
+    res = api_client.post("/api/auth/login/", CREDS, format="json")
+    assert res.status_code == 200  # connexion en état "enrôlement requis"
+    assert api_client.get("/api/admin/projects/").status_code == 403
+
+
+def test_staff_without_device_can_only_enroll(api_client, staff_user):
+    api_client.post("/api/auth/login/", CREDS, format="json")
+    # Seuls les endpoints d'enrôlement sont autorisés.
+    assert api_client.post("/api/auth/otp/setup/").status_code == 200
+    for url in (
+        "/api/admin/projects/",
+        "/api/admin/settings/",
+        "/api/admin/messages/",
+        "/api/admin/skills/",
+    ):
+        assert api_client.get(url).status_code == 403, url
+
+
+def test_staff_gets_admin_access_after_otp_login(api_client, staff_user):
+    device = staff_user.totpdevice_set.create(name="default", confirmed=True)
+    res = api_client.post("/api/auth/login/", {**CREDS, "otp": _totp(device)}, format="json")
+    assert res.status_code == 200
+    assert api_client.get("/api/admin/projects/").status_code == 200
+
+
+def test_confirm_otp_grants_admin_access(api_client, staff_user):
+    """Enrôlement complet via l'API : le code confirmé ouvre l'accès admin."""
+    api_client.post("/api/auth/login/", CREDS, format="json")
+    api_client.post("/api/auth/otp/setup/")
+    device = staff_user.totpdevice_set.get()
+    res = api_client.post("/api/auth/otp/confirm/", {"otp": _totp(device)}, format="json")
+    assert res.status_code == 200
+    assert api_client.get("/api/admin/projects/").status_code == 200
+
+
+def test_non_staff_still_denied_admin_api(api_client):
+    User.objects.create_user(username="bob", password="pass-123", is_staff=False)
+    res = api_client.post(
+        "/api/auth/login/", {"username": "bob", "password": "pass-123"}, format="json"
+    )
+    assert res.status_code == 400
+    assert api_client.get("/api/admin/projects/").status_code in (401, 403)
+
+
+def test_django_admin_denies_staff_without_device(client, staff_user):
+    """Sans appareil OTP, le login /admin/ ne passe pas (formulaire renvoyé)."""
+    res = client.post(
+        "/admin/login/",
+        {"username": "admin", "password": "admin-pass-123", "next": "/admin/"},
+    )
+    assert res.status_code == 200  # reste sur le formulaire, pas de 302
+    client.force_login(staff_user)
+    res = client.get("/admin/")
+    # OTPAdminSite.has_permission exige is_verified() -> renvoi vers le login.
+    assert res.status_code == 302
+    assert "/admin/login/" in res["Location"]
+
+
+def test_django_admin_requires_otp_with_device(client, staff_user):
+    device = staff_user.totpdevice_set.create(name="default", confirmed=True)
+    # Sans otp_token : refus (formulaire renvoyé, pas de 302).
+    res = client.post(
+        "/admin/login/",
+        {"username": "admin", "password": "admin-pass-123", "next": "/admin/"},
+    )
+    assert res.status_code == 200
+    # Avec le code + l'appareil choisi : redirection vers l'index admin.
+    res = client.post(
+        "/admin/login/",
+        {
+            "username": "admin",
+            "password": "admin-pass-123",
+            "otp_device": device.persistent_id,
+            "otp_token": _totp(device),
+            "next": "/admin/",
+        },
+    )
+    assert res.status_code == 302
+    assert client.get("/admin/").status_code == 200
+
+
+# ---------- IP réelle derrière proxy (axes) ----------
+
+
+def test_axes_records_forwarded_ip(api_client, staff_user, settings):
+    """Derrière Nginx, axes doit verrouiller l'IP du visiteur (X-Forwarded-For)."""
+    from axes.models import AccessAttempt
+
+    settings.AXES_CLIENT_IP_CALLABLE = "apps.core.security.client_ip"
+    settings.AXES_IPWARE_PROXY_COUNT = 1
+    api_client.post(
+        "/api/auth/login/",
+        {"username": "admin", "password": "wrong"},
+        format="json",
+        HTTP_X_FORWARDED_FOR="203.0.113.9",
+    )
+    assert AccessAttempt.objects.filter(ip_address="203.0.113.9").exists()
+
+
+# ---------- Commande d'enrôlement hors ligne ----------
+
+
+def test_enroll_totp_command(staff_user, monkeypatch):
+    from io import StringIO
+
+    from django.core.management import call_command
+
+    out = StringIO()
+    call_command("enroll_totp", "admin", "--no-input", stdout=out)
+    device = staff_user.totpdevice_set.get()
+    assert device.confirmed is False
+    assert "otpauth://" in out.getvalue()
+
+    codes = iter([_totp(device)])
+    monkeypatch.setattr("getpass.getpass", lambda *_: next(codes))
+    out = StringIO()
+    call_command("enroll_totp", "admin", stdout=out)
+    device.refresh_from_db()
+    assert device.confirmed is True
+    assert staff_user.staticdevice_set.exists()

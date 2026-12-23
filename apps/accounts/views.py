@@ -20,7 +20,7 @@ from apps.accounts.services import (
     user_totp_device,
     verify_otp,
 )
-from apps.core.permissions import IsStaffUser
+from apps.core.permissions import OTP_SESSION_KEY, IsStaffAccount
 from apps.core.throttling import LoginRateThrottle
 
 UserResponseSerializer = inline_serializer(name="UserResponse", fields={"user": UserSerializer()})
@@ -60,7 +60,13 @@ class LoginView(APIView):
                     {"detail": "Code invalide."},
                     status=status.HTTP_400_BAD_REQUEST,
                 )
-        login(request, user)
+            login(request, user)
+            request.session[OTP_SESSION_KEY] = True
+        else:
+            # Staff sans appareil : session "enrôlement requis" — n'ouvre que
+            # les endpoints setup/confirm (IsStaffAccount), pas l'API admin.
+            login(request, user)
+            return Response({"user": UserSerializer(user).data, "otpEnrollmentRequired": True})
         return Response({"user": UserSerializer(user).data})
 
 
@@ -87,7 +93,7 @@ class MeView(APIView):
 class OtpSetupView(APIView):
     """POST /api/auth/otp/setup/ — démarre l'enrôlement TOTP (QR + URI)."""
 
-    permission_classes = [IsStaffUser]
+    permission_classes = [IsStaffAccount]
 
     @extend_schema(
         request=None,
@@ -110,7 +116,7 @@ class OtpSetupView(APIView):
 class OtpConfirmView(APIView):
     """POST /api/auth/otp/confirm/ — confirme le device + codes de secours."""
 
-    permission_classes = [IsStaffUser]
+    permission_classes = [IsStaffAccount]
 
     @extend_schema(
         request=OtpConfirmSerializer,
@@ -137,4 +143,6 @@ class OtpConfirmView(APIView):
             )
         device.confirmed = True
         device.save(update_fields=["confirmed"])
+        # Le code vient d'être prouvé : la session devient vérifiée.
+        request.session[OTP_SESSION_KEY] = True
         return Response({"backupCodes": generate_backup_codes(request.user)})

@@ -94,15 +94,33 @@ publiques n'exposent que `published=True`, paginées (`page`, `page_size`≤50).
 
 ## Sécurité : double authentification (2FA)
 
-TOTP (`django-otp`) : obligatoire sur `/admin/` Django (`OTPAdminSite`) et
-proposé à tout compte staff du back-office React. Enrôlement dans
-`/admin/settings` (section « Double authentification ») : QR code, code à 6
-chiffres, puis 10 codes de secours à usage unique affichés une seule fois.
+TOTP (`django-otp`) : **obligatoire** pour tout compte staff — sur `/admin/`
+Django (`OTPAdminSite`) comme sur l'API du back-office React. Un staff sans
+appareil confirmé se connecte dans un état « enrôlement requis » qui
+n'autorise **que** `/api/auth/otp/setup/` et `/api/auth/otp/confirm/` ;
+toutes les routes `/api/admin/*` répondent 403 tant que la session n'a pas
+`otp_verified` (permission `IsStaffUser`, `apps/core/permissions.py`). Le
+front n'affiche que l'écran d'enrôlement dans cet état. Enrôlement : QR
+code, code à 6 chiffres, puis 10 codes de secours à usage unique affichés
+une seule fois.
+
+**Enrôlement hors ligne (interface impossible ou compte bloqué)** :
+
+```bash
+python manage.py enroll_totp monuser            # QR ASCII + URI, puis demande le code
+python manage.py enroll_totp monuser --no-input # affiche seulement QR + URI
+```
+
+Affiche le QR dans le terminal, vérifie le code saisi, confirme l'appareil
+et imprime les 10 codes de secours.
 
 Anti force brute, deux lignes de défense :
 - throttle DRF `5/min` par IP sur `/api/auth/login/` ;
 - `django-axes` : verrouillage après **5 échecs** par (compte + IP) pendant
-  **1 h** — réponse `429` ; réinitialisé au premier succès.
+  **1 h** — réponse `429` ; réinitialisé au premier succès. En prod axes
+  lit l'IP réelle du visiteur dans `X-Forwarded-For`
+  (`AXES_CLIENT_IP_CALLABLE` + `AXES_PROXY_COUNT`, `prod.py`) — sans ça il
+  verrait `127.0.0.1` derrière Nginx.
 
 Session : expiration après **30 min d'inactivité** (glissante,
 `SESSION_COOKIE_AGE=1800` + `SESSION_SAVE_EVERY_REQUEST`), rotation de la clé
@@ -118,6 +136,9 @@ python manage.py shell
 >>> u.totpdevice_set.all().delete()      # supprime la 2FA
 >>> u.staticdevice_set.all().delete()    # et les codes de secours
 ```
+
+Le compte retombe en état « enrôlement requis » : relancer
+`enroll_totp monuser` ou s'enrôler via le back-office.
 
 Déverrouiller un compte verrouillé par axes :
 `python manage.py axes_reset_username monuser` (ou `axes_reset` pour tout).

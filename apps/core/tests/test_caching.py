@@ -12,7 +12,12 @@ def test_public_get_is_cacheable_with_vary(client):
 
 
 def test_admin_api_never_cached(client, admin_user):
+    from apps.core.permissions import OTP_SESSION_KEY
+
     client.force_login(admin_user)
+    session = client.session
+    session[OTP_SESSION_KEY] = True
+    session.save()
     res = client.get("/api/admin/projects/")
     assert "no-store" in res["Cache-Control"]
 

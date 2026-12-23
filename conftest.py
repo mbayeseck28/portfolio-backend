@@ -18,7 +18,12 @@ def staff_user(db):
 
 @pytest.fixture
 def staff_client(api_client, staff_user) -> APIClient:
+    from apps.core.permissions import OTP_SESSION_KEY
+
     api_client.force_authenticate(user=staff_user)
+    session = api_client.session
+    session[OTP_SESSION_KEY] = True
+    session.save()
     return api_client
 
 
