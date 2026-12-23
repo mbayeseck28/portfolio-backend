@@ -21,9 +21,21 @@ export PGHOST PGPORT PGUSER
 echo "==> Source : postgres://$PGUSER@$PGHOST:$PGPORT/$SRC_DB  (restauration → $RESTORE_DB)"
 
 # --- 1. Sauvegarde (procédure exacte de prod) --------------------------------
-pg_dump -Fc "$SRC_DB" > "$WORK/portfolio.dump"
-tar czf "$WORK/media.tgz" -C "$MEDIA_DIR" . 2>/dev/null || tar czf "$WORK/media.tgz" --files-from /dev/null
-echo "[1/5] dump : $(du -h "$WORK/portfolio.dump" | cut -f1), media.tgz : $(du -h "$WORK/media.tgz" | cut -f1)"
+# BACKUP_REMOTE=backup:portfolio-backups → teste la COPIE DISTANTE (rclone
+# rapatrie le dernier dump chiffré, déchiffré par le remote crypt:).
+if [ -n "${BACKUP_REMOTE:-}" ]; then
+  LAST=$(rclone lsf "$BACKUP_REMOTE" --include "portfolio-*.dump" | sort | tail -1)
+  [ -n "$LAST" ] || { echo "ÉCHEC : aucun dump distant dans $BACKUP_REMOTE"; exit 1; }
+  rclone copyto "$BACKUP_REMOTE/$LAST" "$WORK/portfolio.dump"
+  MED=$(rclone lsf "$BACKUP_REMOTE" --include "media-*.tgz" | sort | tail -1)
+  [ -n "$MED" ] && rclone copyto "$BACKUP_REMOTE/$MED" "$WORK/media.tgz"
+  echo "[1/5] source : copie distante $BACKUP_REMOTE ($LAST)"
+else
+  pg_dump -Fc "$SRC_DB" > "$WORK/portfolio.dump"
+  tar czf "$WORK/media.tgz" -C "$MEDIA_DIR" . 2>/dev/null || tar czf "$WORK/media.tgz" --files-from /dev/null
+  echo "[1/5] dump : $(du -h "$WORK/portfolio.dump" | cut -f1), media.tgz : $(du -h "$WORK/media.tgz" | cut -f1)"
+fi
+[ -f "$WORK/media.tgz" ] || tar czf "$WORK/media.tgz" --files-from /dev/null
 
 # --- 2. Restauration dans une base temporaire --------------------------------
 dropdb --if-exists "$RESTORE_DB"

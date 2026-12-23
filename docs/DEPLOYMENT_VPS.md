@@ -34,6 +34,7 @@ cd /srv/portfolio/api
 python3 -m venv .venv && .venv/bin/pip install -r requirements/prod.txt
 cp .env.example .env   # compléter — liste §7
 .venv/bin/python manage.py migrate
+.venv/bin/python manage.py collectstatic --noinput   # static admin → /srv/portfolio/api/staticfiles
 .venv/bin/python manage.py seed_portfolio
 .venv/bin/python manage.py check_content        # garde-fou contenu — bloque si champs publics vides/[À COMPLÉTER]
 .venv/bin/python manage.py check --deploy       # vérifie ALLOWED_HOSTS/CSRF/HSTS…
@@ -75,7 +76,9 @@ server {
     # Si ngx_brotli installé :
     # brotli on; brotli_types text/css application/javascript application/json image/svg+xml;
 
-    # --- Phase 1 : noindex global. Retirer ces 2 lignes à la bascule ---
+    # --- Phase 1 : noindex. RETIRER à la bascule ---
+    # Règle Nginx : un location avec SON PROPRE add_header n'hérite PAS des
+    # add_header du bloc server → noindex redéclaré là où add_header existe.
     add_header X-Robots-Tag "noindex, nofollow" always;
 
     location /api/ {
@@ -83,6 +86,27 @@ server {
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        # Pas de add_header ici → hérite le noindex du server ;
+        # CSP émise par Django (default-src 'none') passe telle quelle.
+    }
+    # --- Django admin (OTPAdminSite) : proxifié, SANS add_header local ---
+    # → un SEUL Content-Security-Policy, celui de Django (script-src
+    #   'unsafe-inline' confiné à ce préfixe). Ne JAMAIS ajouter l'include
+    #   nginx-csp.conf ici : deux CSP s'appliqueraient cumulativement.
+    location /admin/ {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        # OPTIONNEL — restriction par IP (recommandé). Une ligne allow par
+        # IP autorisée (box/fixe/VPN) ; décommenter et adapter :
+        # allow 41.82.x.x;      # box domicile
+        # allow 154.124.x.x;    # bureau
+        # deny all;
+    }
+    location /static/ {
+        alias /srv/portfolio/api/staticfiles/;   # admin CSS/JS (collectstatic)
+        add_header Cache-Control "public, immutable, max-age=86400";
     }
     location /media/ {
         alias /srv/portfolio/api/media/;
@@ -97,9 +121,10 @@ server {
         root /srv/portfolio/front;
         try_files $uri $uri/index.html $uri.html /index.html;
         add_header Cache-Control "no-cache";
-        # CSP — générée par `npm run csp:hash` (appelé en tête de prerender) dans
-        # dist/nginx-csp.conf, livrée avec le build : le hash du script thème
-        # n'est jamais écrit à la main. Référence :
+        add_header X-Robots-Tag "noindex, nofollow" always;  # phase 1 — retirer à la bascule
+        # CSP — générée par `npm run csp:hash` (chaîné dans npm run prerender)
+        # dans dist/nginx-csp.conf, livrée avec le build : le hash du script
+        # thème n'est jamais écrit à la main. Référence :
         #   default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline';
         #   script-src 'self' 'sha256-<calculé>'; font-src 'self'; connect-src 'self';
         #   frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
@@ -314,6 +339,20 @@ rclone delete --min-age 90d backup:portfolio-backups
 
 curl -fsS -m 10 "$HC_OK" >/dev/null   # pas de ping = alerte Healthchecks
 ```
+
+**Vérifier que la copie distante est réellement chiffrée** (pas documentée — prouvée) :
+
+```bash
+# Remote "crypt:" configuré : les NOMS et le CONTENU sont chiffrés sur le bucket.
+rclone lsd backup:                    # crypt remote : noms lisibles via la config
+rclone lsd <remote-brut>:<bucket>     # même bucket vu sans crypt → noms illisibles (ex. "9f3k…bin")
+rclone cat <remote-brut>:<bucket>/<fichier> | head -c 60 | xxd   # contenu chiffré = octets illisibles
+rclone cat backup:portfolio-backups/portfolio-<date>.dump | head -c 20 | xxd  # via crypt → en-tête PGDMP lisible
+# Alternative sans crypt: chiffrement serveur (SSE-S3/SSE-KMS) →
+# aws s3api head-object → ServerSideEncryption: AES256 (ou équivalent chez B2/OS)
+```
+
+**Restaurer depuis la copie distante** : `BACKUP_REMOTE=backup:portfolio-backups ./scripts/restore-test.sh` — le script rapatrie le dernier dump chiffré via rclone (déchiffrement transparent du remote `crypt:`) puis suit la même procédure.
 
 > **Contrainte de version PostgreSQL** : `pg_restore` accepte les dumps des
 > versions ≤ la sienne, mais **jamais** une version plus récente. Le dump
