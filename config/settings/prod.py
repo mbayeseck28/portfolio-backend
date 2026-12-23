@@ -25,6 +25,12 @@ X_FRAME_OPTIONS = "DENY"
 # (utilisé par les throttles DRF : 1 seul proxy devant l'app).
 REST_FRAMEWORK["NUM_PROXIES"] = 1
 
+# django-axes : IP réelle du visiteur lue dans X-Forwarded-For.
+# AXES_PROXY_COUNT = nombre de proxies de confiance (1 = Nginx seul,
+# 2 = Cloudflare + Nginx). Sans cette config, axes verrait 127.0.0.1.
+AXES_CLIENT_IP_CALLABLE = "apps.core.security.client_ip"
+AXES_IPWARE_PROXY_COUNT = env.int("AXES_PROXY_COUNT", default=1)
+
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = env("EMAIL_HOST")
 EMAIL_PORT = env.int("EMAIL_PORT", default=587)
