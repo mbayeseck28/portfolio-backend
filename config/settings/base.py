@@ -53,6 +53,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "apps.core.middleware.ApiLanguageMiddleware",
     "apps.core.caching.no_store_private_api",
+    "apps.core.middleware.ContentSecurityPolicyMiddleware",
     "axes.middleware.AxesMiddleware",  # en dernier : verrouillage force brute
 ]
 
