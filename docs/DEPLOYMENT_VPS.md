@@ -1,5 +1,10 @@
 # Déploiement — VPS Ubuntu unique
 
+[Index documentaire](README.md) · [Guide technique backend](TECHNICAL.md)
+
+Ce guide décrit une procédure à adapter et à vérifier sur l'environnement cible.
+Il ne constitue pas une preuve de déploiement ni de sauvegarde distante réussie.
+
 Un seul serveur : Nginx (front statique prérendu + proxy `/api` + `/media`) → Gunicorn → Django/PostgreSQL. Domaine de référence : `mbayeseck.com` (adapter partout).
 
 ---
