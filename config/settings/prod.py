@@ -23,7 +23,7 @@ X_FRAME_OPTIONS = "DENY"
 
 # Comptage correct des IP clientes derrière le reverse proxy Nginx
 # (utilisé par les throttles DRF : 1 seul proxy devant l'app).
-REST_FRAMEWORK["NUM_PROXIES"] = 1
+REST_FRAMEWORK["NUM_PROXIES"] = env.int("NUM_PROXIES", default=1)
 
 # django-axes : IP réelle du visiteur lue dans X-Forwarded-For.
 # AXES_PROXY_COUNT = nombre de proxies de confiance (1 = Nginx seul,
