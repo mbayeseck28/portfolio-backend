@@ -10,6 +10,9 @@ class ContactMessage(models.Model):
     message = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     read = models.BooleanField(default=False, db_index=True)
+    notification_sent_at = models.DateTimeField(
+        null=True, blank=True, db_index=True, editable=False
+    )
 
     class Meta:
         ordering = ["-created_at"]

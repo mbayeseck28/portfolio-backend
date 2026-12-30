@@ -12,6 +12,7 @@ environ.Env.read_env(BASE_DIR / ".env")
 SECRET_KEY = env("SECRET_KEY")
 DEBUG = env("DEBUG")
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=[])
+CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 
 INSTALLED_APPS = [
     "modeltranslation",  # avant django.contrib.admin (champs traduits dans l'admin)
@@ -37,6 +38,7 @@ INSTALLED_APPS = [
     "apps.contact",
     "apps.accounts",
     "apps.analytics",
+    "apps.notifications",
     "django_cleanup.apps.CleanupConfig",  # supprime l'ancien fichier au remplacement/suppression
 ]
 
@@ -89,18 +91,23 @@ AUTHENTICATION_BACKENDS = [
 ]
 
 # Verrouillage anti force brute par compte + IP (throttle DRF = 1re ligne, axes = 2e)
-AXES_FAILURE_LIMIT = 5
-AXES_COOLOFF_TIME = 1  # heures
+AXES_FAILURE_LIMIT = env.int("AXES_FAILURE_LIMIT", default=5)
+AXES_COOLOFF_TIME = env.int("AXES_COOLOFF_TIME", default=1)  # heures
 AXES_LOCKOUT_PARAMETERS = ["username", "ip_address"]
 AXES_RESET_ON_SUCCESS = True
 
 # Session : expiration après 30 min d'inactivité (glissante à chaque requête).
 # Rotation de clé native à la connexion via django.contrib.auth.login().
-SESSION_COOKIE_AGE = 1800
+SESSION_COOKIE_AGE = env.int("SESSION_COOKIE_AGE", default=1800)
 SESSION_SAVE_EVERY_REQUEST = True
 
 # URL de l'admin Django (obscurcissable en prod via .env : ADMIN_URL=gestion-x9k/)
 ADMIN_URL = env("ADMIN_URL", default="admin/")
+ADMIN_NOTIFICATION_EMAIL = env("ADMIN_NOTIFICATION_EMAIL", default="").strip()
+NOTIFICATION_WINDOW_SECONDS = env.int("NOTIFICATION_WINDOW_SECONDS", default=3600)
+RESUME_NOTIFICATION_MAX_PER_HOUR = env.int("RESUME_NOTIFICATION_MAX_PER_HOUR", default=10)
+LOGIN_NOTIFICATION_MAX_PER_HOUR = env.int("LOGIN_NOTIFICATION_MAX_PER_HOUR", default=10)
+EMAIL_TIMEOUT = env.int("EMAIL_TIMEOUT", default=10)
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},

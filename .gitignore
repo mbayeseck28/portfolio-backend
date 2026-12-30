@@ -1,9 +1,13 @@
 .venv/
 .env
+.env.*
+!.env.example
 __pycache__/
 *.pyc
 db.sqlite3
+db_seedtest_*.sqlite3
 media/
+!seed/media/
 staticfiles/
 .pytest_cache/
 .ruff_cache/

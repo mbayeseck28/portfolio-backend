@@ -22,6 +22,7 @@ from apps.accounts.services import (
 )
 from apps.core.permissions import OTP_SESSION_KEY, IsStaffAccount
 from apps.core.throttling import LoginRateThrottle
+from apps.notifications.services import record_login_failure
 
 UserResponseSerializer = inline_serializer(name="UserResponse", fields={"user": UserSerializer()})
 
@@ -47,6 +48,8 @@ class LoginView(APIView):
             password=serializer.validated_data["password"],
         )
         if user is None or not user.is_staff:
+            if user is not None:
+                record_login_failure(request._request, user.get_username())
             return Response(
                 {"detail": "Identifiants invalides."},
                 status=status.HTTP_400_BAD_REQUEST,
@@ -56,6 +59,7 @@ class LoginView(APIView):
             if not code:
                 return Response({"otpRequired": True})
             if not verify_otp(user, code):
+                record_login_failure(request._request, user.get_username())
                 return Response(
                     {"detail": "Code invalide."},
                     status=status.HTTP_400_BAD_REQUEST,

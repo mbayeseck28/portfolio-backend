@@ -1,0 +1,1388 @@
+{
+  "site_settings": {
+    "name": "Mbaye Seck",
+    "role_fr": "Développeur Full Stack",
+    "role_en": "Full-Stack Developer",
+    "focus_fr": "Web, Mobile & Architectures Logicielles",
+    "focus_en": "Web, Mobile & Software Architecture",
+    "email": "seckm105@gmail.com",
+    "github": "https://github.com/mbaye-seck",
+    "linkedin": "https://www.linkedin.com/in/mbaye-seck-5b48a9203/",
+    "location_fr": "Dakar, Sénégal",
+    "location_en": "Dakar, Senegal",
+    "availability_status": "available",
+    "availability_badge_fr": "Disponible",
+    "availability_badge_en": "Available",
+    "availability_label_fr": "Disponible pour opportunités & missions",
+    "availability_label_en": "Available for opportunities & missions",
+    "availability_details_fr": "Full Stack Web (React, Next.js, Node, Django) & Mobile (React Native, Expo)",
+    "availability_details_en": "Full-stack web (React, Next.js, Node, Django) & mobile (React Native, Expo)",
+    "biography_fr": "Développeur full stack basé à Dakar, spécialisé en React, Node.js et Django. Titulaire d'un DTS en Développement Web & Mobile (Bakeli School of Technologies) et d'une Licence professionnelle en Génie Informatique (UNIPRO), j'interviens de la modélisation backend aux interfaces utilisateurs.",
+    "biography_en": "Full-stack developer based in Dakar, specialized in React, Node.js and Django. Holder of a DTS in Web & Mobile Development (Bakeli School of Technologies) and a professional bachelor's degree in Computer Science (UNIPRO), I work from backend modeling to user interfaces.",
+    "hero_greeting_fr": "Bonjour, je suis",
+    "hero_greeting_en": "Hello, I am",
+    "hero_title_fr": "Développeur Full Stack",
+    "hero_title_en": "Full-Stack Developer",
+    "hero_presentation_fr": "Je conçois et développe des applications web et mobiles modernes, performantes et évolutives. De la conception des interfaces à l'architecture backend, je transforme les besoins métiers en solutions logicielles concrètes.",
+    "hero_presentation_en": "I design and build modern, performant and scalable web and mobile applications. From interface design to backend architecture, I turn business needs into concrete software solutions.",
+    "hero_secondary_fr": "Passionné par l'ingénierie logicielle, les architectures propres et les expériences numériques de qualité.",
+    "hero_secondary_en": "Passionate about software engineering, clean architectures and high-quality digital experiences.",
+    "hero_specialties_fr": [
+      "React & Next.js",
+      "React Native & Expo",
+      "Node.js & Django",
+      "PostgreSQL"
+    ],
+    "hero_specialties_en": [
+      "React & Next.js",
+      "React Native & Expo",
+      "Node.js & Django",
+      "PostgreSQL"
+    ],
+    "footer_bio_fr": "Développeur full stack Web & Mobile. Diplômé d'un DTS en Développement Web & Mobile (Bakeli) et d'une Licence professionnelle en Génie Informatique (UNIPRO).",
+    "footer_bio_en": "Full-stack web & mobile developer. Graduated with a DTS in Web & Mobile Development (Bakeli) and a professional bachelor's degree in Computer Science (UNIPRO).",
+    "portrait": "site/mbaye_seck_portrait.webp"
+  },
+  "services": [
+    {
+      "slug": "svc-web",
+      "order": 0,
+      "title_fr": "Une application web qui tourne",
+      "title_en": "A web application that works",
+      "description_fr": "Site, back-office ou ERP léger : interface rapide, API propre, prêt pour la production.",
+      "description_en": "Website, back-office or lightweight ERP: fast interface, clean API, ready for production.",
+      "tag_fr": "Sites & applications métier",
+      "tag_en": "Business sites & apps",
+      "published": true
+    },
+    {
+      "slug": "svc-mobile",
+      "order": 1,
+      "title_fr": "Une app mobile iOS & Android",
+      "title_en": "An iOS & Android mobile app",
+      "description_fr": "Une base React Native / Expo, pensée pour le terrain, sync même hors connexion.",
+      "description_en": "A React Native / Expo codebase, designed for the field, with sync even when offline.",
+      "tag_fr": "Mobile cross-platform",
+      "tag_en": "Cross-platform mobile",
+      "published": true
+    },
+    {
+      "slug": "svc-rescue",
+      "order": 2,
+      "title_fr": "Remettre de l’ordre dans votre code",
+      "title_en": "Getting your codebase back on track",
+      "description_fr": "Reprise de projet, dette technique, performances : je corrige sans casser.",
+      "description_en": "Project takeover, technical debt, performance: I fix without breaking.",
+      "tag_fr": "Audit & reprise",
+      "tag_en": "Audit & rescue",
+      "published": true
+    },
+    {
+      "slug": "svc-team",
+      "order": 3,
+      "title_fr": "Un développeur dans votre équipe",
+      "title_en": "A developer in your team",
+      "description_fr": "Renfort ponctuel ou mission longue, à vos outils et à vos rituels.",
+      "description_en": "Short-term reinforcement or long mission, using your tools and your rituals.",
+      "tag_fr": "Freelance & missions",
+      "tag_en": "Freelance & missions",
+      "published": true
+    }
+  ],
+  "principles": [
+    {
+      "number": "01",
+      "order": 0,
+      "title_fr": "Architecture avant le code",
+      "title_en": "Architecture before code",
+      "tagline_fr": "Structurer les données et les responsabilités avant d’écrire les vues.",
+      "tagline_en": "Structure data and responsibilities before writing views.",
+      "description_fr": "Une application fiable repose sur une modélisation claire des entités et une séparation nette entre interface, logique métier et base de données.",
+      "description_en": "A reliable application rests on clear modeling of entities and a clean separation between interface, business logic and database.",
+      "concrete_application_fr": "Schémas relationnels normalisés et architecture modulaire.",
+      "concrete_application_en": "Normalized relational schemas and modular architecture.",
+      "published": true
+    },
+    {
+      "number": "02",
+      "order": 1,
+      "title_fr": "Contrats d’API explicites",
+      "title_en": "Explicit API contracts",
+      "tagline_fr": "Permettre aux clients Web et Mobiles d’évoluer sans friction.",
+      "tagline_en": "Let web and mobile clients evolve without friction.",
+      "description_fr": "La validation des schémas d’entrée/sortie et des codes de retour cohérents réduisent les régressions entre frontend et backend.",
+      "description_en": "Validating input/output schemas and consistent response codes reduces regressions between frontend and backend.",
+      "concrete_application_fr": "Typage TypeScript strict et endpoints REST documentés.",
+      "concrete_application_en": "Strict TypeScript typing and documented REST endpoints.",
+      "published": true
+    },
+    {
+      "number": "03",
+      "order": 2,
+      "title_fr": "Performance & résilience",
+      "title_en": "Performance & resilience",
+      "tagline_fr": "Respecter le temps de l’utilisateur sur desktop comme sur mobile.",
+      "tagline_en": "Respect the user's time on desktop and mobile alike.",
+      "description_fr": "Requêtes indexées, pagination côté serveur et gestion des modes hors-ligne sur mobile.",
+      "description_en": "Indexed queries, server-side pagination and offline-mode handling on mobile.",
+      "concrete_application_fr": "Jointures ORM maîtrisées et cache client.",
+      "concrete_application_en": "Controlled ORM joins and client-side caching.",
+      "published": true
+    },
+    {
+      "number": "04",
+      "order": 3,
+      "title_fr": "Pragmatisme technique",
+      "title_en": "Technical pragmatism",
+      "tagline_fr": "Choisir l’outil adapté au besoin métier réel.",
+      "tagline_en": "Choose the tool that fits the actual business need.",
+      "description_fr": "Privilégier la lisibilité, la maintenabilité et des choix techniques éprouvés plutôt que la complexité gratuite.",
+      "description_en": "Favor readability, maintainability and proven technical choices over gratuitous complexity.",
+      "concrete_application_fr": "Code modulaire et revues régulières.",
+      "concrete_application_en": "Modular code and regular reviews.",
+      "published": true
+    }
+  ],
+  "skills": [
+    {
+      "id": "skill-react",
+      "order": 0,
+      "name": "React",
+      "category": "frontend",
+      "category_label_fr": "Frontend",
+      "category_label_en": "Frontend",
+      "description_fr": "Développement d’interfaces modulaires par composants, hooks personnalisés et gestion fine du rendu.",
+      "description_en": "Building modular component-based interfaces, custom hooks and fine-grained rendering control.",
+      "published": true
+    },
+    {
+      "id": "skill-nextjs",
+      "order": 1,
+      "name": "Next.js",
+      "category": "frontend",
+      "category_label_fr": "Frontend",
+      "category_label_en": "Frontend",
+      "description_fr": "Applications web hybrides SSR/SSG, App Router et optimisation du chargement et du SEO.",
+      "description_en": "Hybrid SSR/SSG web applications, App Router, and loading & SEO optimization.",
+      "published": true
+    },
+    {
+      "id": "skill-typescript",
+      "order": 2,
+      "name": "TypeScript",
+      "category": "frontend",
+      "category_label_fr": "Frontend",
+      "category_label_en": "Frontend",
+      "description_fr": "Typage statique strict sur le frontend et le backend pour sécuriser les contrats d’API.",
+      "description_en": "Strict static typing on frontend and backend to secure API contracts.",
+      "published": true
+    },
+    {
+      "id": "skill-javascript",
+      "order": 3,
+      "name": "JavaScript",
+      "category": "frontend",
+      "category_label_fr": "Frontend",
+      "category_label_en": "Frontend",
+      "description_fr": "Maîtrise ES6+, programmation asynchrone, manipulation du DOM et architecture fonctionnelle.",
+      "description_en": "ES6+ proficiency, asynchronous programming, DOM manipulation and functional architecture.",
+      "published": true
+    },
+    {
+      "id": "skill-tailwind",
+      "order": 4,
+      "name": "HTML / CSS / Tailwind CSS",
+      "category": "frontend",
+      "category_label_fr": "Frontend",
+      "category_label_en": "Frontend",
+      "description_fr": "Intégration sémantique, responsive design multi-écrans et conception de systèmes visuels.",
+      "description_en": "Semantic markup, responsive multi-screen design and visual system design.",
+      "published": true
+    },
+    {
+      "id": "skill-redux",
+      "order": 5,
+      "name": "Redux Toolkit & RTK Query",
+      "category": "frontend",
+      "category_label_fr": "Frontend",
+      "category_label_en": "Frontend",
+      "description_fr": "Gestion d’état global prévisible, mise en cache des requêtes et mutations optimistes.",
+      "description_en": "Predictable global state management, request caching and optimistic mutations.",
+      "published": true
+    },
+    {
+      "id": "skill-nodejs",
+      "order": 6,
+      "name": "Node.js & Express.js",
+      "category": "backend",
+      "category_label_fr": "Backend",
+      "category_label_en": "Backend",
+      "description_fr": "APIs REST modulaires, middlewares et validation des entrées.",
+      "description_en": "Modular REST APIs, middlewares and input validation.",
+      "published": true
+    },
+    {
+      "id": "skill-python",
+      "order": 7,
+      "name": "Python & Django",
+      "category": "backend",
+      "category_label_fr": "Backend",
+      "category_label_en": "Backend",
+      "description_fr": "Django REST Framework, modélisation ORM et permissions par ressource.",
+      "description_en": "Django REST Framework, ORM modeling and per-resource permissions.",
+      "published": true
+    },
+    {
+      "id": "skill-php",
+      "order": 8,
+      "name": "PHP & Laravel",
+      "category": "backend",
+      "category_label_fr": "Backend",
+      "category_label_en": "Backend",
+      "description_fr": "Architecture MVC structurée, migrations relationnelles et développement de services web.",
+      "description_en": "Structured MVC architecture, relational migrations and web service development.",
+      "published": true
+    },
+    {
+      "id": "skill-rest",
+      "order": 9,
+      "name": "REST APIs & Authentification",
+      "category": "backend",
+      "category_label_fr": "Backend",
+      "category_label_en": "Backend",
+      "description_fr": "Conception d'endpoints documentés et de contrats d'API cohérents.",
+      "description_en": "Designing documented endpoints and consistent API contracts.",
+      "published": true
+    },
+    {
+      "id": "skill-rn",
+      "order": 10,
+      "name": "React Native",
+      "category": "mobile",
+      "category_label_fr": "Mobile",
+      "category_label_en": "Mobile",
+      "description_fr": "Applications iOS et Android cross-platform avec navigation fluide.",
+      "description_en": "Cross-platform iOS and Android applications with smooth navigation.",
+      "published": true
+    },
+    {
+      "id": "skill-expo",
+      "order": 11,
+      "name": "Expo",
+      "category": "mobile",
+      "category_label_fr": "Mobile",
+      "category_label_en": "Mobile",
+      "description_fr": "Workflow de développement, build et déploiement mobile iOS/Android.",
+      "description_en": "iOS/Android mobile development, build and deployment workflow.",
+      "published": true
+    },
+    {
+      "id": "skill-postgres",
+      "order": 12,
+      "name": "PostgreSQL",
+      "category": "database",
+      "category_label_fr": "Base de données",
+      "category_label_en": "Database",
+      "description_fr": "Schémas relationnels normalisés, contraintes d’intégrité, transactions ACID et indexation.",
+      "description_en": "Normalized relational schemas, integrity constraints, ACID transactions and indexing.",
+      "published": true
+    },
+    {
+      "id": "skill-mysql",
+      "order": 13,
+      "name": "MySQL",
+      "category": "database",
+      "category_label_fr": "Base de données",
+      "category_label_en": "Database",
+      "description_fr": "Modélisation relationnelle, requêtes optimisées et gestion de données applicatives.",
+      "description_en": "Relational modeling, optimized queries and application data management.",
+      "published": true
+    },
+    {
+      "id": "skill-mongo",
+      "order": 14,
+      "name": "MongoDB",
+      "category": "database",
+      "category_label_fr": "Base de données",
+      "category_label_en": "Database",
+      "description_fr": "Stockage document NoSQL et pipelines d’agrégation pour données semi-structurées.",
+      "description_en": "NoSQL document storage and aggregation pipelines for semi-structured data.",
+      "published": true
+    },
+    {
+      "id": "skill-firebase",
+      "order": 15,
+      "name": "Firebase",
+      "category": "database",
+      "category_label_fr": "Base de données",
+      "category_label_en": "Database",
+      "description_fr": "Base de données cloud NoSQL et services applicatifs managés.",
+      "description_en": "Cloud NoSQL database and managed application services.",
+      "published": true
+    },
+    {
+      "id": "skill-git",
+      "order": 16,
+      "name": "Git, GitHub & GitLab",
+      "category": "devops",
+      "category_label_fr": "DevOps & Outils",
+      "category_label_en": "DevOps & Tools",
+      "description_fr": "Gestion de versions, workflows de branches, revues de code et collaboration en équipe.",
+      "description_en": "Version control, branching workflows, code reviews and team collaboration.",
+      "published": true
+    },
+    {
+      "id": "skill-docker",
+      "order": 17,
+      "name": "Docker",
+      "category": "devops",
+      "category_label_fr": "DevOps & Outils",
+      "category_label_en": "DevOps & Tools",
+      "description_fr": "Conteneurisation d’applications et orchestration d’environnements locaux reproductibles.",
+      "description_en": "Application containerization and reproducible local environment orchestration.",
+      "published": true
+    },
+    {
+      "id": "skill-cicd",
+      "order": 18,
+      "name": "CI/CD",
+      "category": "devops",
+      "category_label_fr": "DevOps & Outils",
+      "category_label_en": "DevOps & Tools",
+      "description_fr": "Automatisation des tests et des livraisons continues.",
+      "description_en": "Automation of tests and continuous delivery.",
+      "published": true
+    },
+    {
+      "id": "skill-bootstrap",
+      "order": 19,
+      "name": "Bootstrap",
+      "category": "frontend",
+      "category_label_fr": "Frontend",
+      "category_label_en": "Frontend",
+      "description_fr": "Framework CSS pour interfaces responsives.",
+      "description_en": "CSS framework for responsive interfaces.",
+      "published": true
+    },
+    {
+      "id": "skill-react-query",
+      "order": 20,
+      "name": "React Query",
+      "category": "frontend",
+      "category_label_fr": "Frontend",
+      "category_label_en": "Frontend",
+      "description_fr": "Gestion des requêtes et du cache de données côté client.",
+      "description_en": "Client-side data fetching and cache management.",
+      "published": true
+    },
+    {
+      "id": "skill-gitlab",
+      "order": 21,
+      "name": "GitLab",
+      "category": "devops",
+      "category_label_fr": "DevOps & Outils",
+      "category_label_en": "DevOps & Tools",
+      "description_fr": "Forge Git collaborative et intégration continue.",
+      "description_en": "Collaborative Git forge and continuous integration.",
+      "published": true
+    },
+    {
+      "id": "skill-jira",
+      "order": 22,
+      "name": "Jira",
+      "category": "devops",
+      "category_label_fr": "DevOps & Outils",
+      "category_label_en": "DevOps & Tools",
+      "description_fr": "Suivi de tickets et organisation du travail en équipe.",
+      "description_en": "Ticket tracking and team work organization.",
+      "published": true
+    },
+    {
+      "id": "skill-trello",
+      "order": 23,
+      "name": "Trello",
+      "category": "devops",
+      "category_label_fr": "DevOps & Outils",
+      "category_label_en": "DevOps & Tools",
+      "description_fr": "Gestion de tâches en tableaux Kanban.",
+      "description_en": "Kanban-board task management.",
+      "published": true
+    },
+    {
+      "id": "skill-clickup",
+      "order": 24,
+      "name": "ClickUp",
+      "category": "devops",
+      "category_label_fr": "DevOps & Outils",
+      "category_label_en": "DevOps & Tools",
+      "description_fr": "Gestion de projet et suivi de tâches.",
+      "description_en": "Project management and task tracking.",
+      "published": true
+    },
+    {
+      "id": "skill-wordpress",
+      "order": 25,
+      "name": "WordPress",
+      "category": "devops",
+      "category_label_fr": "DevOps & Outils",
+      "category_label_en": "DevOps & Tools",
+      "description_fr": "CMS pour sites vitrines et contenus éditoriaux.",
+      "description_en": "CMS for showcase sites and editorial content.",
+      "published": true
+    }
+  ],
+  "experiences": [
+    {
+      "natural_key": [
+        "Volkeno",
+        "2025-07"
+      ],
+      "organization": "Volkeno",
+      "role_fr": "Développeur Web & Mobile",
+      "role_en": "Web & Mobile Developer",
+      "location_fr": "Dakar, Sénégal",
+      "location_en": "Dakar, Senegal",
+      "contract_type_fr": "Prestation de services",
+      "contract_type_en": "Service contract",
+      "start_date": "2025-07-01",
+      "end_date": null,
+      "period_label_fr": "Juil. 2025 – Aujourd'hui",
+      "period_label_en": "Jul 2025 – Present",
+      "type_fr": "Expérience professionnelle",
+      "type_en": "Professional Experience",
+      "description_fr": "Développement d'applications web et mobiles pour des clients, en environnement de production.",
+      "description_en": "Development of web and mobile applications for clients, in a production environment.",
+      "highlights_fr": [
+        "Développement d'applications web et mobiles pour des clients",
+        "Conception d'interfaces avec React, Tailwind CSS et Expo",
+        "Création d'API REST et de back-offices modernes avec Laravel et Django",
+        "Gestion des données avec React Query",
+        "Déploiement d'applications en environnement de production"
+      ],
+      "highlights_en": [
+        "Development of web and mobile applications for clients",
+        "Interface design with React, Tailwind CSS and Expo",
+        "Building REST APIs and modern back-offices with Laravel and Django",
+        "Data management with React Query",
+        "Deployment of applications in production environments"
+      ],
+      "achievements_fr": [
+        "Coaching des étudiants et encadrement des stagiaires",
+        "Animation d'ateliers pour les étudiants",
+        "Création de contenus de cours"
+      ],
+      "achievements_en": [
+        "Coaching students and supervising interns",
+        "Leading workshops for students",
+        "Creating course content"
+      ],
+      "technologies": [
+        "skill-react",
+        "skill-tailwind",
+        "skill-expo",
+        "skill-python",
+        "skill-php",
+        "skill-react-query",
+        "skill-git"
+      ],
+      "order": 0,
+      "published": true
+    },
+    {
+      "natural_key": [
+        "Volkeno",
+        "2024-06"
+      ],
+      "organization": "Volkeno",
+      "role_fr": "Développeur Web & Mobile",
+      "role_en": "Web & Mobile Developer",
+      "location_fr": "Dakar, Sénégal",
+      "location_en": "Dakar, Senegal",
+      "contract_type_fr": "Alternance",
+      "contract_type_en": "Work-study program",
+      "start_date": "2024-06-01",
+      "end_date": "2025-06-01",
+      "period_label_fr": "Juin 2024 – Juin 2025",
+      "period_label_en": "Jun 2024 – Jun 2025",
+      "type_fr": "Expérience professionnelle",
+      "type_en": "Professional Experience",
+      "description_fr": "Alternance en développement web et mobile au sein des équipes de Volkeno.",
+      "description_en": "Work-study position in web and mobile development within Volkeno's teams.",
+      "highlights_fr": [
+        "Maîtrise des outils, technologies et frameworks modernes",
+        "Esprit d'équipe et autonomie",
+        "Gestion du stress et multitâche",
+        "Respect des consignes pour des résultats de qualité"
+      ],
+      "highlights_en": [
+        "Proficiency with modern tools, technologies and frameworks",
+        "Team spirit and autonomy",
+        "Stress management and multitasking",
+        "Following guidelines for quality results"
+      ],
+      "achievements_fr": [],
+      "achievements_en": [],
+      "technologies": [
+        "skill-react",
+        "skill-javascript",
+        "skill-git"
+      ],
+      "order": 1,
+      "published": true
+    },
+    {
+      "natural_key": [
+        "Bakeli School of Technologies",
+        "2024-03"
+      ],
+      "organization": "Bakeli School of Technologies",
+      "role_fr": "Développeur Web & Mobile",
+      "role_en": "Web & Mobile Developer",
+      "location_fr": "Dakar, Sénégal",
+      "location_en": "Dakar, Senegal",
+      "contract_type_fr": "Stage",
+      "contract_type_en": "Internship",
+      "start_date": "2024-03-01",
+      "end_date": "2024-06-01",
+      "period_label_fr": "Mars 2024 – Juin 2024",
+      "period_label_en": "Mar 2024 – Jun 2024",
+      "type_fr": "Expérience professionnelle",
+      "type_en": "Professional Experience",
+      "description_fr": "Stage en développement web et mobile à Bakeli School of Technologies.",
+      "description_en": "Internship in web and mobile development at Bakeli School of Technologies.",
+      "highlights_fr": [
+        "Développement d'applications web avec React, Expo et Django",
+        "Connexion à des API backend",
+        "Participation aux réunions techniques et aux revues de code"
+      ],
+      "highlights_en": [
+        "Development of web applications with React, Expo and Django",
+        "Integration with backend APIs",
+        "Participation in technical meetings and code reviews"
+      ],
+      "achievements_fr": [],
+      "achievements_en": [],
+      "technologies": [
+        "skill-react",
+        "skill-expo",
+        "skill-python"
+      ],
+      "order": 2,
+      "published": true
+    },
+    {
+      "natural_key": [
+        "Dev'It",
+        "2021-07"
+      ],
+      "organization": "Dev'It",
+      "role_fr": "Développeur d'applications Web",
+      "role_en": "Web Application Developer",
+      "location_fr": "Dakar, Sénégal",
+      "location_en": "Dakar, Senegal",
+      "contract_type_fr": "Stage",
+      "contract_type_en": "Internship",
+      "start_date": "2021-07-01",
+      "end_date": "2021-09-01",
+      "period_label_fr": "Juil. 2021 – Sept. 2021",
+      "period_label_en": "Jul 2021 – Sep 2021",
+      "type_fr": "Expérience professionnelle",
+      "type_en": "Professional Experience",
+      "description_fr": "Stage en développement d'applications web chez Dev'It.",
+      "description_en": "Internship in web application development at Dev'It.",
+      "highlights_fr": [
+        "Développement de modules web (HTML, CSS, JavaScript)",
+        "Découverte du cycle de développement en entreprise",
+        "Collaboration avec l'équipe de développement"
+      ],
+      "highlights_en": [
+        "Development of web modules (HTML, CSS, JavaScript)",
+        "Introduction to the company development lifecycle",
+        "Collaboration with the development team"
+      ],
+      "achievements_fr": [],
+      "achievements_en": [],
+      "technologies": [
+        "skill-javascript",
+        "skill-tailwind"
+      ],
+      "order": 3,
+      "published": true
+    }
+  ],
+  "educations": [
+    {
+      "natural_key": [
+        "Bakeli School of Technologies",
+        "DTS"
+      ],
+      "kind": "degree",
+      "institution": "Bakeli School of Technologies",
+      "degree_fr": "DTS Développement Web & Mobile",
+      "degree_en": "DTS in Web & Mobile Development",
+      "field_fr": "Développement Web & Mobile",
+      "field_en": "Web & Mobile Development",
+      "location_fr": "Dakar, Sénégal",
+      "location_en": "Dakar, Senegal",
+      "start_date": null,
+      "end_date": null,
+      "period_label_fr": "2025",
+      "period_label_en": "2025",
+      "description_fr": "Formation pratique orientée projets couvrant le développement frontend, backend et mobile.",
+      "description_en": "Hands-on project-oriented training covering frontend, backend and mobile development.",
+      "topics_fr": [
+        "React & interfaces web modernes",
+        "Node.js, Express & APIs REST",
+        "React Native & Expo",
+        "Git, GitHub & travail en équipe"
+      ],
+      "topics_en": [
+        "React & modern web interfaces",
+        "Node.js, Express & REST APIs",
+        "React Native & Expo",
+        "Git, GitHub & teamwork"
+      ],
+      "order": 0,
+      "published": true
+    },
+    {
+      "natural_key": [
+        "UNIPRO",
+        "Licence professionnelle"
+      ],
+      "kind": "degree",
+      "institution": "UNIPRO",
+      "degree_fr": "Licence professionnelle en Génie Informatique",
+      "degree_en": "Professional Bachelor's Degree in Computer Science",
+      "field_fr": "Génie Informatique",
+      "field_en": "Computer Science",
+      "location_fr": "Dakar, Sénégal",
+      "location_en": "Dakar, Senegal",
+      "start_date": null,
+      "end_date": null,
+      "period_label_fr": "2022",
+      "period_label_en": "2022",
+      "description_fr": "Cursus universitaire en informatique couvrant l'algorithmique, l'architecture logicielle, les bases de données et les systèmes.",
+      "description_en": "University computer science curriculum covering algorithms, software architecture, databases and systems.",
+      "topics_fr": [
+        "Algorithmique & structures de données",
+        "Génie logiciel & modélisation UML",
+        "Bases de données relationnelles (SQL)",
+        "Réseaux & sécurité informatique"
+      ],
+      "topics_en": [
+        "Algorithms & data structures",
+        "Software engineering & UML modeling",
+        "Relational databases (SQL)",
+        "Networks & computer security"
+      ],
+      "order": 1,
+      "published": true
+    },
+    {
+      "natural_key": [
+        "UNCHK",
+        "Licence 2"
+      ],
+      "kind": "degree",
+      "institution": "UNCHK",
+      "degree_fr": "Licence 2 Multimédia, Internet et Communication",
+      "degree_en": "Second-year University Degree in Multimedia, Internet and Communication",
+      "field_fr": "Multimédia, Internet et Communication",
+      "field_en": "Multimedia, Internet and Communication",
+      "location_fr": "Dakar, Sénégal",
+      "location_en": "Dakar, Senegal",
+      "start_date": null,
+      "end_date": null,
+      "period_label_fr": "2021 – 2022",
+      "period_label_en": "2021 – 2022",
+      "description_fr": "Cursus universitaire en multimédia, internet et communication.",
+      "description_en": "University curriculum in multimedia, internet and communication.",
+      "topics_fr": [],
+      "topics_en": [],
+      "order": 2,
+      "published": true
+    },
+    {
+      "natural_key": [
+        "Lycée Sergent Malamine Camara",
+        "Baccalauréat"
+      ],
+      "kind": "degree",
+      "institution": "Lycée Sergent Malamine Camara",
+      "degree_fr": "Baccalauréat",
+      "degree_en": "High School Diploma (Baccalauréat)",
+      "field_fr": "",
+      "field_en": "",
+      "location_fr": "Sénégal",
+      "location_en": "Senegal",
+      "start_date": null,
+      "end_date": null,
+      "period_label_fr": "2018 – 2019",
+      "period_label_en": "2018 – 2019",
+      "description_fr": "",
+      "description_en": "",
+      "topics_fr": [],
+      "topics_en": [],
+      "order": 3,
+      "published": true
+    }
+  ],
+  "projects": [
+    {
+      "id": "devstock",
+      "slug": "devstock-inventory-platform",
+      "order": 0,
+      "title_fr": "DevStock — Plateforme de Gestion de Stock",
+      "title_en": "DevStock — Inventory Management Platform",
+      "tagline_fr": "Pilotage d’inventaire multi-dépôts avec suivi des mouvements et alertes de réapprovisionnement.",
+      "tagline_en": "Multi-warehouse inventory tracking with movement logging and restock alerts.",
+      "category": "fullstack",
+      "project_type_fr": "Application Web Full Stack · Gestion de Stock",
+      "project_type_en": "Professional context",
+      "organization": "Dev'It",
+      "period_fr": "Contexte professionnel",
+      "period_en": "Professional context",
+      "featured": true,
+      "published": true,
+      "cover_image": "projects/devstock_capture_1794596471762.webp",
+      "summary_fr": "Solution web sur-mesure pour tracer les entrées/sorties de stock, prévenir les ruptures et sécuriser les transactions concurrentes.",
+      "summary_en": "A tailor-made web solution to trace stock in/out, prevent shortages and keep concurrent transactions consistent.",
+      "context_fr": "Chez Dev'It, la gestion manuelle des inventaires entraînait des écarts de stock et un manque de visibilité sur les seuils critiques d'approvisionnement.",
+      "context_en": "At Dev'It, manual inventory management led to stock discrepancies and a lack of visibility on critical restocking thresholds.",
+      "objectives_fr": [
+        "Digitaliser les bons d’entrée, de sortie et de transfert entre dépôts.",
+        "Calculer automatiquement les seuils critiques de réapprovisionnement.",
+        "Garantir la cohérence des quantités lors des saisies simultanées."
+      ],
+      "objectives_en": [
+        "Digitize inbound, outbound and inter-warehouse transfer orders.",
+        "Automatically compute critical restocking thresholds.",
+        "Ensure quantity consistency during concurrent entries."
+      ],
+      "role_fr": "Développeur Full Stack",
+      "role_en": "Full-Stack Developer",
+      "architecture_description_fr": "Frontend React avec Redux Toolkit, API REST Node.js/Express avec validation de schémas, et base PostgreSQL transactionnelle.",
+      "architecture_description_en": "React frontend with Redux Toolkit, a Node.js/Express REST API with schema validation, and a transactional PostgreSQL database.",
+      "architecture_nodes_fr": [
+        {
+          "name": "Interface Web",
+          "role": "Tableaux de bord & saisie",
+          "tech": "React / Tailwind CSS"
+        },
+        {
+          "name": "Gestion d’état",
+          "role": "Cache & synchronisation",
+          "tech": "Redux Toolkit / RTK Query"
+        },
+        {
+          "name": "API REST",
+          "role": "Validation & règles métier",
+          "tech": "Node.js / Express"
+        },
+        {
+          "name": "Base Relationnelle",
+          "role": "Transactions ACID & ledger",
+          "tech": "PostgreSQL"
+        }
+      ],
+      "architecture_nodes_en": [
+        {
+          "name": "Web Interface",
+          "role": "Dashboards & data entry",
+          "tech": "React / Tailwind CSS"
+        },
+        {
+          "name": "State Management",
+          "role": "Cache & synchronization",
+          "tech": "Redux Toolkit / RTK Query"
+        },
+        {
+          "name": "REST API",
+          "role": "Validation & business rules",
+          "tech": "Node.js / Express"
+        },
+        {
+          "name": "Relational Database",
+          "role": "ACID transactions & ledger",
+          "tech": "PostgreSQL"
+        }
+      ],
+      "tech_stack": [
+        "skill-react",
+        "skill-typescript",
+        "skill-tailwind",
+        "skill-redux",
+        "skill-nodejs",
+        "skill-postgres"
+      ],
+      "key_features_fr": [
+        "Catalogue hiérarchique d’articles, lots et unités",
+        "Journal immuable des mouvements de stock avec auteur et horodatage",
+        "Tableaux de bord de rotation et valorisation du stock",
+        "Contrôle d’accès par rôles (Admin, Magasinier, Auditeur)"
+      ],
+      "key_features_en": [
+        "Hierarchical catalog of items, batches and units",
+        "Immutable log of stock movements with author and timestamp",
+        "Stock rotation and valuation dashboards",
+        "Role-based access control (Admin, Storekeeper, Auditor)"
+      ],
+      "challenges_fr": [
+        {
+          "problem": "Mises à jour concurrentes d’un même article par plusieurs opérateurs.",
+          "solution": "Transactions SQL avec verrouillage de ligne (`SELECT ... FOR UPDATE`) empêchant tout solde négatif."
+        },
+        {
+          "problem": "Fluidité d’affichage sur des catalogues volumineux.",
+          "solution": "Pagination côté serveur indexée et agrégation préalable des niveaux de stock."
+        }
+      ],
+      "challenges_en": [
+        {
+          "problem": "Concurrent updates of the same item by several operators.",
+          "solution": "SQL transactions with row locking (`SELECT ... FOR UPDATE`) preventing any negative balance."
+        },
+        {
+          "problem": "Display smoothness on large catalogs.",
+          "solution": "Indexed server-side pagination and pre-aggregation of stock levels."
+        }
+      ],
+      "code_snippet": {
+        "filename": "stockTransactionController.ts",
+        "language": "typescript",
+        "code": "export async function executeStockMovement(req: Request, res: Response) {\n  const { itemId, depotId, quantity, type, referenceDoc } = req.body;\n  const client = await pool.connect();\n\n  try {\n    await client.query('BEGIN');\n    const currentStockRes = await client.query(\n      'SELECT current_quantity FROM stock_levels WHERE item_id = $1 AND depot_id = $2 FOR UPDATE',\n      [itemId, depotId]\n    );\n\n    if (currentStockRes.rows.length === 0) {\n      throw new Error('Stock non initialisé pour cet article.');\n    }\n\n    const currentQty = Number(currentStockRes.rows[0].current_quantity);\n    const newQty = type === 'OUT' ? currentQty - quantity : currentQty + quantity;\n    if (type === 'OUT' && newQty < 0) {\n      throw new Error(`Stock insuffisant (${currentQty} disponible)`);\n    }\n\n    await client.query(\n      'UPDATE stock_levels SET current_quantity = $1, updated_at = NOW() WHERE item_id = $2 AND depot_id = $3',\n      [newQty, itemId, depotId]\n    );\n    await client.query(\n      'INSERT INTO stock_ledger (item_id, depot_id, delta, balance_after, movement_type, ref_doc) VALUES ($1, $2, $3, $4, $5, $6)',\n      [itemId, depotId, type === 'OUT' ? -quantity : quantity, newQty, type, referenceDoc]\n    );\n\n    await client.query('COMMIT');\n    return res.status(200).json({ success: true, balance: newQty });\n  } catch (error) {\n    await client.query('ROLLBACK');\n    return res.status(400).json({ error: (error as Error).message });\n  } finally {\n    client.release();\n  }\n}"
+      },
+      "metrics_verified_fr": [
+        {
+          "label": "Domaine",
+          "value": "Gestion de Stock"
+        },
+        {
+          "label": "Intégrité",
+          "value": "Transactions ACID"
+        },
+        {
+          "label": "Accès",
+          "value": "RBAC multi-rôles"
+        }
+      ],
+      "metrics_verified_en": [
+        {
+          "label": "Domain",
+          "value": "Inventory management"
+        },
+        {
+          "label": "Integrity",
+          "value": "ACID transactions"
+        },
+        {
+          "label": "Access",
+          "value": "Multi-role RBAC"
+        }
+      ],
+      "github_url": "",
+      "demo_url": "",
+      "accent": "#00e599",
+      "has_case_study": true,
+      "screenshots": [
+        {
+          "image": "projects/screenshots/devstock_capture_1794596471762_yZN4shB.webp",
+          "caption_fr": "",
+          "caption_en": "",
+          "order": 0
+        }
+      ]
+    },
+    {
+      "id": "redflow",
+      "slug": "redflow-mobile-field-app",
+      "order": 1,
+      "title_fr": "RED Flow — Application Mobile & Web",
+      "title_en": "RED Flow — Mobile & Web Field App",
+      "tagline_fr": "Coordination d’interventions sur le terrain avec prise en charge hors-ligne et synchronisation.",
+      "tagline_en": "Field intervention coordination with offline support and automatic sync.",
+      "category": "mobile",
+      "project_type_fr": "Application Mobile & Web · Cross-Platform",
+      "project_type_en": "Professional context",
+      "organization": "Volkeno / RED Team",
+      "period_fr": "Contexte professionnel",
+      "period_en": "Professional context",
+      "featured": true,
+      "published": true,
+      "cover_image": "projects/redflow_capture_1794596473548_dpzueEX.webp",
+      "summary_fr": "Application iOS et Android conçue avec React Native & Expo pour suivre des interventions même en connectivité réduite.",
+      "summary_en": "An iOS and Android app built with React Native & Expo to follow field interventions even on poor connectivity.",
+      "context_fr": "Au sein de la RED Team chez Volkeno, les utilisateurs avaient besoin d'un outil mobile fiable sur le terrain malgré les coupures réseau.",
+      "context_en": "Within the RED Team at Volkeno, users needed a reliable mobile tool in the field despite network outages.",
+      "objectives_fr": [
+        "Assurer une interface tactile réactive sur iOS et Android.",
+        "Permettre la saisie et la consultation hors-connexion via cache local.",
+        "Synchroniser automatiquement les données dès le retour du réseau."
+      ],
+      "objectives_en": [
+        "Provide a responsive touch interface on iOS and Android.",
+        "Allow data entry and consultation offline via local cache.",
+        "Automatically synchronize data when connectivity returns."
+      ],
+      "role_fr": "Développeur Web & Mobile",
+      "role_en": "Web & Mobile Developer",
+      "architecture_description_fr": "Client React Native / Expo découpé par modules, file locale de synchronisation et synchronisation API REST via RTK Query.",
+      "architecture_description_en": "React Native / Expo client split into modules, local sync queue and REST API synchronization via RTK Query.",
+      "architecture_nodes_fr": [
+        {
+          "name": "App Mobile",
+          "role": "Interface tactile iOS/Android",
+          "tech": "React Native / Expo"
+        },
+        {
+          "name": "Stockage Local",
+          "role": "File d’attente hors-ligne",
+          "tech": "AsyncStorage"
+        },
+        {
+          "name": "Sync State",
+          "role": "Réconciliation & cache",
+          "tech": "Redux Toolkit Query"
+        },
+        {
+          "name": "API Centrale",
+          "role": "Auth JWT & endpoints REST",
+          "tech": "Node.js / Express"
+        }
+      ],
+      "architecture_nodes_en": [
+        {
+          "name": "Mobile App",
+          "role": "iOS/Android touch interface",
+          "tech": "React Native / Expo"
+        },
+        {
+          "name": "Local Storage",
+          "role": "Offline queue",
+          "tech": "AsyncStorage"
+        },
+        {
+          "name": "Sync State",
+          "role": "Reconciliation & cache",
+          "tech": "Redux Toolkit Query"
+        },
+        {
+          "name": "Central API",
+          "role": "JWT auth & REST endpoints",
+          "tech": "Node.js / Express"
+        }
+      ],
+      "tech_stack": [
+        "skill-typescript",
+        "skill-redux",
+        "skill-nodejs",
+        "skill-rest",
+        "skill-rn",
+        "skill-expo"
+      ],
+      "key_features_fr": [
+        "Navigation mobile fluide et virtualisation des listes longues",
+        "File de synchronisation automatique en mode hors-ligne",
+        "Authentification JWT persistante",
+        "Filtrage des tâches par priorité et statut"
+      ],
+      "key_features_en": [
+        "Smooth mobile navigation and long-list virtualization",
+        "Automatic sync queue in offline mode",
+        "Persistent JWT authentication",
+        "Task filtering by priority and status"
+      ],
+      "challenges_fr": [
+        {
+          "problem": "Maintenir l’usage complet de l’application sans connexion active.",
+          "solution": "Middleware Redux interceptant les mutations hors-ligne pour les rejouer en file ordonnée dès le retour du réseau."
+        }
+      ],
+      "challenges_en": [
+        {
+          "problem": "Keeping the application fully usable without an active connection.",
+          "solution": "Redux middleware intercepting offline mutations to replay them in an ordered queue when connectivity returns."
+        }
+      ],
+      "code_snippet": {
+        "filename": "syncQueueMiddleware.ts",
+        "language": "typescript",
+        "code": "export const offlineSyncMiddleware = (store: any) => (next: any) => async (action: any) => {\n  const result = next(action);\n  if (action.type.endsWith('/pending') && action.meta?.offlineSupport) {\n    const isConnected = await checkNetworkConnection();\n    if (!isConnected) {\n      await appendToLocalQueue({\n        id: generateUUID(),\n        endpoint: action.meta.endpoint,\n        method: action.meta.method,\n        body: action.meta.arg,\n        timestamp: Date.now(),\n      });\n    }\n  }\n  return result;\n};"
+      },
+      "metrics_verified_fr": [
+        {
+          "label": "Plateformes",
+          "value": "iOS & Android"
+        },
+        {
+          "label": "Résilience",
+          "value": "Offline-First"
+        }
+      ],
+      "metrics_verified_en": [
+        {
+          "label": "Platforms",
+          "value": "iOS & Android"
+        },
+        {
+          "label": "Resilience",
+          "value": "Offline-First"
+        }
+      ],
+      "github_url": "",
+      "demo_url": "",
+      "accent": "#00d2b4",
+      "has_case_study": true,
+      "screenshots": [
+        {
+          "image": "projects/screenshots/redflow_capture_1794596473548_A9q0v0K.webp",
+          "caption_fr": "",
+          "caption_en": "",
+          "order": 0
+        }
+      ]
+    },
+    {
+      "id": "nexus-engine",
+      "slug": "nexus-backend-architecture",
+      "order": 2,
+      "title_fr": "Nexus API — Architecture Backend & Services REST",
+      "title_en": "Nexus API — Backend Architecture & REST Services",
+      "tagline_fr": "Socle backend modulaire avec Django REST Framework, PostgreSQL et conteneurisation Docker.",
+      "tagline_en": "Modular backend foundation with Django REST Framework, PostgreSQL and Docker.",
+      "category": "backend",
+      "project_type_fr": "Architecture Backend & API REST",
+      "project_type_en": "Personal project",
+      "organization": "Projet Personnel",
+      "period_fr": "Ingénierie & Recherche",
+      "period_en": "Engineering & Research",
+      "featured": true,
+      "published": true,
+      "cover_image": "projects/nexus_api_capture_1794596473193_p0tnb0u.webp",
+      "summary_fr": "API REST modulaire structurée avec Django, authentification JWT, requêtes SQL optimisées et environnement Docker reproductible.",
+      "summary_en": "A modular REST API structured with Django, JWT auth, optimized SQL queries and a reproducible Docker environment.",
+      "context_fr": "Projet d'architecture visant à structurer un backend robuste capable de servir simultanément des clients Web et Mobiles.",
+      "context_en": "Architecture project aiming to structure a robust backend able to serve web and mobile clients simultaneously.",
+      "objectives_fr": [
+        "Séparer la logique métier des adaptateurs d’API et de persistance.",
+        "Éliminer les requêtes SQL redondantes (N+1) avec l’ORM Django.",
+        "Conteneuriser les services pour faciliter le déploiement continu."
+      ],
+      "objectives_en": [
+        "Separate business logic from API and persistence adapters.",
+        "Eliminate redundant SQL queries (N+1) with Django's ORM.",
+        "Containerize services to ease continuous deployment."
+      ],
+      "role_fr": "Architecte & Développeur Backend",
+      "role_en": "Backend Architect & Developer",
+      "architecture_description_fr": "API Django REST Framework derrière Nginx, authentification JWT, base PostgreSQL et environnement Docker Compose.",
+      "architecture_description_en": "Django REST Framework API behind Nginx, JWT authentication, PostgreSQL database and a Docker Compose environment.",
+      "architecture_nodes_fr": [
+        {
+          "name": "Reverse Proxy",
+          "role": "Routage HTTP",
+          "tech": "Nginx / Docker"
+        },
+        {
+          "name": "API Backend",
+          "role": "Serializers & permissions",
+          "tech": "Python / Django REST"
+        },
+        {
+          "name": "Persistance",
+          "role": "Modèle relationnel strict",
+          "tech": "PostgreSQL"
+        }
+      ],
+      "architecture_nodes_en": [
+        {
+          "name": "Reverse Proxy",
+          "role": "HTTP routing",
+          "tech": "Nginx / Docker"
+        },
+        {
+          "name": "Backend API",
+          "role": "Serializers & permissions",
+          "tech": "Python / Django REST"
+        },
+        {
+          "name": "Persistence",
+          "role": "Strict relational model",
+          "tech": "PostgreSQL"
+        }
+      ],
+      "tech_stack": [
+        "skill-python",
+        "skill-rest",
+        "skill-postgres",
+        "skill-git",
+        "skill-docker"
+      ],
+      "key_features_fr": [
+        "Permissions granulaires par ressource et organisation",
+        "Pagination, filtres multi-champs et documentation OpenAPI",
+        "Pré-chargement SQL (`select_related` / `prefetch_related`)"
+      ],
+      "key_features_en": [
+        "Granular permissions per resource and organization",
+        "Pagination, multi-field filters and OpenAPI documentation",
+        "SQL pre-loading (`select_related` / `prefetch_related`)"
+      ],
+      "challenges_fr": [
+        {
+          "problem": "Multiplication des requêtes SQL sur les vues relationnelles imbriquées.",
+          "solution": "Audit ORM et optimisation systématique par jointures anticipées et index ciblés."
+        }
+      ],
+      "challenges_en": [
+        {
+          "problem": "Proliferation of SQL queries on nested relational views.",
+          "solution": "ORM audit and systematic optimization through eager joins and targeted indexes."
+        }
+      ],
+      "code_snippet": {
+        "filename": "views.py",
+        "language": "python",
+        "code": "class InventoryBatchViewSet(viewsets.ModelViewSet):\n    serializer_class = InventoryBatchDetailSerializer\n    permission_classes = [permissions.IsAuthenticated]\n\n    def get_queryset(self):\n        return (\n            InventoryBatch.objects\n            .filter(organization=self.request.user.organization)\n            .select_related('product', 'warehouse', 'created_by')\n            .prefetch_related('movement_history')\n            .order_by('-created_at')\n        )"
+      },
+      "metrics_verified_fr": [
+        {
+          "label": "Architecture",
+          "value": "Découplée & API-First"
+        },
+        {
+          "label": "Conteneurisation",
+          "value": "Docker Compose"
+        }
+      ],
+      "metrics_verified_en": [
+        {
+          "label": "Architecture",
+          "value": "Decoupled & API-First"
+        },
+        {
+          "label": "Containerization",
+          "value": "Docker Compose"
+        }
+      ],
+      "github_url": "",
+      "demo_url": "",
+      "accent": "#a78bfa",
+      "has_case_study": false,
+      "screenshots": [
+        {
+          "image": "projects/screenshots/nexus_api_capture_1794596473193_4PTxshc.webp",
+          "caption_fr": "",
+          "caption_en": "",
+          "order": 0
+        }
+      ]
+    },
+    {
+      "id": "bakeli-portal",
+      "slug": "bakeli-learning-workspace",
+      "order": 3,
+      "title_fr": "Bakeli Connect — Suivi de Projets & Compétences",
+      "title_en": "Bakeli Connect — Project & Skills Tracker",
+      "tagline_fr": "Portail web de soumission de livrables et de suivi pédagogique entre mentors et apprenants.",
+      "tagline_en": "Web portal for deliverable submissions and mentor–learner progress tracking.",
+      "category": "web",
+      "project_type_fr": "Application Web · Portail Pédagogique",
+      "project_type_en": "Training project",
+      "organization": "Bakeli School of Technologies",
+      "period_fr": "Projet de formation",
+      "period_en": "Training project",
+      "featured": false,
+      "published": true,
+      "cover_image": "projects/bakeli_connect_capture_1794596473618_coGbmCT.webp",
+      "summary_fr": "Interface web SPA dédiée au dépôt des projets, aux revues de code et à la progression par modules techniques.",
+      "summary_en": "A web SPA for submitting projects, code reviews and per-module technical progress.",
+      "context_fr": "Développé pendant le DTS à Bakeli pour centraliser les rendus GitHub et les retours des mentors.",
+      "context_en": "Developed during the DTS program at Bakeli to centralize GitHub submissions and mentor feedback.",
+      "objectives_fr": [
+        "Centraliser la soumission des projets et dépôts Git.",
+        "Offrir une vue claire des retours techniques et validations."
+      ],
+      "objectives_en": [
+        "Centralize submission of projects and Git repositories.",
+        "Provide a clear view of technical feedback and validations."
+      ],
+      "role_fr": "Développeur Frontend & API",
+      "role_en": "Frontend & API Developer",
+      "architecture_description_fr": "Interface React modulaire connectée à une API REST Express.js et une base relationnelle MySQL.",
+      "architecture_description_en": "Modular React interface connected to an Express.js REST API and a MySQL relational database.",
+      "architecture_nodes_fr": [
+        {
+          "name": "Interface SPA",
+          "role": "Suivi & soumissions",
+          "tech": "React / Tailwind CSS"
+        },
+        {
+          "name": "Serveur API",
+          "role": "Validation & commentaires",
+          "tech": "Node.js / Express"
+        },
+        {
+          "name": "Base de données",
+          "role": "Profils & évaluations",
+          "tech": "MySQL"
+        }
+      ],
+      "architecture_nodes_en": [
+        {
+          "name": "SPA Interface",
+          "role": "Tracking & submissions",
+          "tech": "React / Tailwind CSS"
+        },
+        {
+          "name": "API Server",
+          "role": "Validation & comments",
+          "tech": "Node.js / Express"
+        },
+        {
+          "name": "Database",
+          "role": "Profiles & evaluations",
+          "tech": "MySQL"
+        }
+      ],
+      "tech_stack": [
+        "skill-react",
+        "skill-javascript",
+        "skill-tailwind",
+        "skill-nodejs",
+        "skill-mysql"
+      ],
+      "key_features_fr": [
+        "Suivi de progression par module (Frontend, Backend, Mobile)",
+        "Dépôt de liens GitHub avec fil de retours mentors",
+        "Interface responsive adaptée desktop et mobile"
+      ],
+      "key_features_en": [
+        "Progress tracking per module (Frontend, Backend, Mobile)",
+        "GitHub link submissions with a mentor feedback thread",
+        "Responsive interface for desktop and mobile"
+      ],
+      "challenges_fr": [
+        {
+          "problem": "Présenter de nombreux critères d’évaluation sans alourdir la navigation.",
+          "solution": "Regroupement par modules avec affichage progressif des détails."
+        }
+      ],
+      "challenges_en": [
+        {
+          "problem": "Presenting many evaluation criteria without cluttering navigation.",
+          "solution": "Grouping by modules with progressive disclosure of details."
+        }
+      ],
+      "code_snippet": null,
+      "metrics_verified_fr": [
+        {
+          "label": "Cadre",
+          "value": "Certification Bakeli"
+        }
+      ],
+      "metrics_verified_en": [
+        {
+          "label": "Context",
+          "value": "Bakeli DTS"
+        }
+      ],
+      "github_url": "",
+      "demo_url": "",
+      "accent": "#38bdf8",
+      "has_case_study": false,
+      "screenshots": [
+        {
+          "image": "projects/screenshots/bakeli_connect_capture_1794596473618_dUf23w7.webp",
+          "caption_fr": "",
+          "caption_en": "",
+          "order": 0
+        }
+      ]
+    }
+  ],
+  "articles": [
+    {
+      "slug": "api-resiliente-django-postgresql",
+      "title_fr": "Concevoir une API REST Résiliente avec Django & PostgreSQL",
+      "title_en": "Designing a Resilient REST API with Django & PostgreSQL",
+      "summary_fr": "Modélisation relationnelle, prévention des requêtes N+1 et contrats HTTP clairs pour des APIs durables.",
+      "summary_en": "Relational modeling, N+1 query prevention and clear HTTP contracts for durable APIs.",
+      "category_fr": "Architecture Logicielle",
+      "category_en": "Software Architecture",
+      "tags_fr": [
+        "Django",
+        "PostgreSQL",
+        "API REST",
+        "Performance"
+      ],
+      "tags_en": [
+        "Django",
+        "PostgreSQL",
+        "REST API",
+        "Performance"
+      ],
+      "published_at": "2026-11-01",
+      "featured": true,
+      "published": true,
+      "content_fr": "Quand on conçoit une API destinée à durer, l'essentiel de la dette technique provient souvent d'une modélisation hâtive du domaine relationnel.\n\n### 1. Modéliser avant de sérialiser\nChaque entité doit posséder des frontières claires. En PostgreSQL, privilégier les contraintes d'intégrité directement dans le schéma (FOREIGN KEY, CHECK, index composites) évite les incohérences applicatives.\n\n### 2. Éliminer les requêtes N+1\nDans Django REST Framework, l'ORM doit être guidé explicitement :\n- Utiliser `select_related` pour les clés étrangères directes.\n- Utiliser `prefetch_related` pour les relations multiples.\n\n```python\ndef get_queryset(self):\n    return (\n        StockMovement.objects\n        .filter(warehouse_id=self.kwargs['warehouse_id'])\n        .select_related('item', 'operator')\n        .only('id', 'created_at', 'quantity', 'item__name', 'operator__email')\n    )\n```\n\n### 3. Des erreurs HTTP explicites\nChaque exception métier doit renvoyer un statut HTTP cohérent (400, 401, 403, 404, 409) avec un format JSON uniforme pour les clients Web et Mobile.",
+      "content_en": "When designing an API meant to last, most technical debt often comes from hasty modeling of the relational domain.\n\n### 1. Model before serializing\nEvery entity must have clear boundaries. In PostgreSQL, favoring integrity constraints directly in the schema (FOREIGN KEY, CHECK, composite indexes) prevents application-level inconsistencies.\n\n### 2. Eliminate N+1 queries\nIn Django REST Framework, the ORM must be guided explicitly:\n- Use `select_related` for direct foreign keys.\n- Use `prefetch_related` for multiple relations.\n\n```python\ndef get_queryset(self):\n    return (\n        StockMovement.objects\n        .filter(warehouse_id=self.kwargs['warehouse_id'])\n        .select_related('item', 'operator')\n        .only('id', 'created_at', 'quantity', 'item__name', 'operator__email')\n    )\n```\n\n### 3. Explicit HTTP errors\nEvery business exception must return a consistent HTTP status (400, 401, 403, 404, 409) with a uniform JSON format for web and mobile clients.",
+      "cover_image": ""
+    },
+    {
+      "slug": "offline-first-react-native",
+      "title_fr": "Architecture Mobile Offline-First avec React Native & RTK Query",
+      "title_en": "Offline-First Mobile Architecture with React Native & RTK Query",
+      "summary_fr": "Assurer la continuité d’usage mobile sur le terrain malgré une connectivité intermittente.",
+      "summary_en": "Ensuring continuous mobile use in the field despite intermittent connectivity.",
+      "category_fr": "Mobile Engineering",
+      "category_en": "Mobile Engineering",
+      "tags_fr": [
+        "React Native",
+        "Expo",
+        "Offline-First",
+        "Redux"
+      ],
+      "tags_en": [
+        "React Native",
+        "Expo",
+        "Offline-First",
+        "Redux"
+      ],
+      "published_at": "2026-10-01",
+      "featured": false,
+      "published": true,
+      "content_fr": "Sur le terrain, la connectivité réseau est fréquemment intermittente. Une application mobile dépendante en permanence d'une réponse serveur immédiate devient vite inutilisable.\n\n### 1. Source de vérité locale\nL'application enregistre d'abord les saisies localement (AsyncStorage ou SQLite), met à jour l'interface instantanément avec un indicateur de statut, puis planifie l'envoi.\n\n### 2. File d'attente de synchronisation\nChaque mutation hors-ligne est horodatée dans une file persistante. Dès que la connexion revient, les actions sont rejouées séquentiellement avec validation côté serveur.",
+      "content_en": "In the field, network connectivity is frequently intermittent. A mobile application permanently dependent on an immediate server response quickly becomes unusable.\n\n### 1. Local source of truth\nThe application first records entries locally (AsyncStorage or SQLite), updates the interface instantly with a status indicator, then schedules the upload.\n\n### 2. Synchronization queue\nEvery offline mutation is timestamped in a persistent queue. As soon as connectivity returns, actions are replayed sequentially with server-side validation.",
+      "cover_image": ""
+    },
+    {
+      "slug": "gestion-stock-sans-dette-technique",
+      "title_fr": "Gestion de Stock : Éviter les Conflits d’Inventaire",
+      "title_en": "Inventory Management: Avoiding Stock Conflicts",
+      "summary_fr": "Transactions SQL, verrouillage optimiste et journal immuable dans un logiciel de gestion de stock.",
+      "summary_en": "SQL transactions, locking and immutable ledger in inventory management software.",
+      "category_fr": "Ingénierie Métier",
+      "category_en": "Business Engineering",
+      "tags_fr": [
+        "PostgreSQL",
+        "Architecture",
+        "Gestion de Stock",
+        "Node.js"
+      ],
+      "tags_en": [
+        "PostgreSQL",
+        "Architecture",
+        "Inventory Management",
+        "Node.js"
+      ],
+      "published_at": "2026-09-01",
+      "featured": false,
+      "published": true,
+      "content_fr": "Contrairement à des contenus tolérant une cohérence éventuelle, une erreur d'inventaire dans un outil de gestion de stock a un impact direct sur l'activité.\n\n### 1. Le grand livre immuable (Ledger)\nPlutôt que d'écraser uniquement un compteur de quantité, chaque mouvement (entrée, sortie, ajustement) doit être historisé dans un journal immuable horodaté.\n\n### 2. Transactions atomiques\nLorsque deux opérateurs valident une sortie simultanément, les verrous de ligne PostgreSQL garantissent qu'aucun stock négatif ne peut être enregistré.",
+      "content_en": "Unlike content tolerant of eventual consistency, an inventory error in a stock management tool has a direct impact on the business.\n\n### 1. The immutable ledger\nRather than only overwriting a quantity counter, every movement (inbound, outbound, adjustment) must be recorded in a timestamped immutable log.\n\n### 2. Atomic transactions\nWhen two operators validate an outbound movement simultaneously, PostgreSQL row locks guarantee that no negative stock can be recorded.",
+      "cover_image": ""
+    }
+  ]
+}

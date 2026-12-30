@@ -5,6 +5,7 @@ from django.urls import include, path
 from django_otp.admin import OTPAdminSite
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
+from apps.accounts.forms import NotifyingOTPAdminAuthenticationForm
 from apps.analytics.urls import urlpatterns as analytics_admin_urls
 from apps.blog.urls import admin_router as blog_admin
 from apps.career.urls import admin_router as career_admin
@@ -18,6 +19,7 @@ from apps.skills.urls import admin_router as skills_admin
 # /admin/ exige un TOTP pour les comptes staff qui en possèdent un
 # (méthode documentée : on substitue la classe du site, registre conservé).
 admin.site.__class__ = OTPAdminSite
+admin.site.login_form = NotifyingOTPAdminAuthenticationForm
 
 urlpatterns = [
     path(settings.ADMIN_URL, admin.site.urls),

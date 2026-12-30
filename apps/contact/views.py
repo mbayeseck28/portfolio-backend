@@ -22,7 +22,10 @@ class ContactCreateView(CreateAPIView):
         serializer.is_valid(raise_exception=True)
         if serializer.validated_data.get("website"):
             # Bot : on fait semblant de réussir sans rien enregistrer.
-            return Response({"ok": True}, status=status.HTTP_201_CREATED)
+            return Response(
+                {"ok": True, "detail": "Merci, votre message a bien été reçu."},
+                status=status.HTTP_201_CREATED,
+            )
         message = ContactMessage.objects.create(
             name=serializer.validated_data["name"],
             email=serializer.validated_data["email"],
@@ -30,7 +33,10 @@ class ContactCreateView(CreateAPIView):
             message=serializer.validated_data["message"],
         )
         notify_contact(message)
-        return Response({"ok": True}, status=status.HTTP_201_CREATED)
+        return Response(
+            {"ok": True, "detail": "Merci, votre message a bien été reçu."},
+            status=status.HTTP_201_CREATED,
+        )
 
 
 class AdminContactMessageViewSet(

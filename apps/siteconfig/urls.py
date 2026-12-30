@@ -6,6 +6,7 @@ from apps.siteconfig.views import (
     AdminServiceViewSet,
     AdminTestimonialViewSet,
     PrincipleViewSet,
+    ResumeDownloadView,
     ServiceViewSet,
     SiteSettingsView,
     TestimonialViewSet,
@@ -23,5 +24,6 @@ admin_router.register("testimonials", AdminTestimonialViewSet, basename="admin-t
 
 urlpatterns = [
     path("settings/", SiteSettingsView.as_view(), name="site-settings"),
+    path("resume/download/", ResumeDownloadView.as_view(), name="resume-download"),
     *router.urls,
 ]
