@@ -188,6 +188,7 @@ apps/
   contact/     ContactMessage + endpoint public
   accounts/    login/logout/me (session Django + CSRF)
   analytics/   GET /api/admin/analytics/
+  notifications/  compteurs persistants et alertes e-mail contact/CV/connexion
 ```
 
 Principes : vues minces, logique dans `services.py`, pas de dépendance
@@ -263,6 +264,141 @@ Déverrouiller un compte verrouillé par axes :
 
 URL de l'admin : `ADMIN_URL` dans `.env` (défaut `admin/`). Les endpoints
 `/api/schema/` et `/api/docs/` n'existent qu'en `DEBUG`.
+
+## Notifications e-mail administrateur
+
+### Événements
+
+| Événement | Comportement |
+|---|---|
+| Contact valide (`POST /api/contact/`) | Enregistrement en base puis tentative d'envoi du message au propriétaire ; honeypot et limite contact conservés |
+| Demande de CV (`GET /api/resume/download/`) | Réponse PDF en pièce jointe ; un e-mail au maximum par IP et fenêtre, plus un plafond global horaire |
+| Deux échecs de connexion consécutifs | Une alerte au deuxième échec pour le couple compte + IP ; mots de passe et TOTP invalides couverts sur l'API et Django admin |
+
+`ADMIN_NOTIFICATION_EMAIL` accepte une adresse ou plusieurs adresses nues
+séparées par des virgules, pour les trois événements. Les espaces, entrées
+vides et doublons exacts sont supprimés ; toutes les adresses sont validées
+avant l'envoi. Une entrée invalide bloque l'envoi et produit un avertissement,
+sans faire échouer l'action utilisateur. Les destinataires sont visibles
+ensemble dans le champ To du même e-mail.
+
+Si la liste est vide, le repli utilise l'adresse publique des paramètres du
+site puis `DEFAULT_FROM_EMAIL`. L'adresse d'un compte staff n'est pas
+automatiquement utilisée. Exemple privé dans `.env` :
+
+```dotenv
+ADMIN_NOTIFICATION_EMAIL=owner@example.com,backup@example.com
+```
+
+Redémarrer Django après modification. Le domaine de l'expéditeur doit toujours
+être vérifié dans Resend ; cette liste ne contourne pas un refus de domaine.
+
+Pour le contact, `notification_sent_at` indique l'acceptation par le backend
+d'envoi, pas la remise finale. Une valeur nulle permet d'identifier dans
+Django admin les messages en attente ou les anciens messages sans suivi.
+Une panne SMTP ne supprime pas le contact et conserve une réponse 201 claire.
+La migration `contact.0002_contactmessage_notification_sent_at` est requise.
+La configuration Resend SMTP, le DNS et la commande Django `sendtestemail`
+sont détaillés dans le [guide VPS, section e-mail](DEPLOYMENT_VPS.md#6-e-mail--resend-en-smtp).
+
+Les compteurs de notification sont dans l'application `apps.notifications`,
+partagés en base entre les processus, indépendamment du cache local et du
+verrouillage Axes. Appliquer la nouvelle migration avant utilisation :
+
+```powershell
+python manage.py migrate
+```
+
+Une demande intermédiaire de code TOTP ne compte pas comme un échec et ne
+remet pas le compteur à zéro. Une connexion réussie remet à zéro le compteur
+du couple compte + IP ; sinon il expire à la fin de sa fenêtre. Après la
+première alerte, les échecs suivants de la même série ne renvoient pas de mail.
+Le plafond global reste applicable même après une connexion réussie.
+L'IP est résolue par le même mécanisme que django-axes ; vérifier la
+configuration des proxies de confiance avant mise en production.
+
+Le mail de sécurité contient la date UTC, le compte ciblé et l'IP, jamais le
+mot de passe ni le code TOTP. Les clés de compteur stockées sont des empreintes,
+pas les valeurs brutes compte/IP. Les fenêtres expirées sont renouvelées à
+leur prochaine utilisation ; elles ne constituent pas un journal d'audit.
+
+Un `HEAD`, un CV absent et les demandes répétées dédupliquées ne déclenchent
+pas d'e-mail. Le PDF reste téléchargeable lorsque le plafond d'e-mails est
+atteint. L'événement signifie « demande reçue par le serveur », pas « fichier
+enregistré sur le poste ». Les accès directs à un ancien lien `/media/cv/`
+ne passent pas par cet endpoint et ne sont pas notifiés. Le bouton frontend
+et l'URL de CV publique renvoyée par l'API utilisent désormais cet endpoint.
+L'impression du CV depuis le navigateur n'est pas un téléchargement notifié.
+
+### Template commun et thème clair
+
+Les trois événements passent par `apps.notifications.services.send_notification`
+et utilisent `apps/notifications/templates/notifications/email.html`. Chaque
+e-mail est envoyé en `multipart/alternative` : texte brut et version HTML,
+sans changer les règles de destinataire, de déduplication ou de verrouillage.
+
+Le template reprend la palette claire du frontend (`src/index.css`) : fond
+crème `#f4f1e9`, surface `#fbf9f3`, texte `#1c1a15`, accent indigo `#3b49d8`
+et bordures `#ddd8c9`. La marque provient du nom configuré dans les paramètres
+du site, avec repli sur « Portfolio ». Les variantes Contact, CV et Sécurité
+partagent le même cadre et adaptent le titre et le texte d'introduction.
+
+La mise en page repose sur des tableaux de présentation et des styles inline,
+avec une largeur fluide plafonnée à 600 px. Georgia et Arial servent de polices
+de repli pour évoquer Fraunces et Instrument Sans sans charger de ressource
+externe. Aucun script, pixel de suivi, image distante ni police distante n'est
+nécessaire. Les contenus visiteurs sont échappés par Django, y compris les
+noms, sujets et identifiants de connexion. Les retours à la ligne sont conservés.
+
+Les rendus sont contrôlés dans Chromium à 375 et 1280 px, avec vérification des
+textes longs. Cela ne remplace pas un essai dans Gmail, Outlook ou Apple Mail :
+certains clients modifient les polices, les arrondis ou les couleurs en mode
+sombre malgré l'indication de thème clair. Aucun essai réel de livraison n'est
+réalisé automatiquement.
+
+### Configuration dans le `.env` backend uniquement
+
+| Variable | Défaut | Usage |
+|---|---|---|
+| `ADMIN_NOTIFICATION_EMAIL` | vide | Adresse privée destinataire, avec les replis ci-dessus |
+| `NOTIFICATION_WINDOW_SECONDS` | `3600` | Fenêtre de déduplication par IP CV et de comptage compte/IP des échecs |
+| `RESUME_NOTIFICATION_MAX_PER_HOUR` | `10` | Plafond global de mails CV par fenêtre d'une heure |
+| `LOGIN_NOTIFICATION_MAX_PER_HOUR` | `10` | Plafond global de mails de sécurité par fenêtre d'une heure |
+| `EMAIL_TIMEOUT` | `10` | Timeout réseau SMTP, en secondes |
+| `EMAIL_BACKEND` | console en dev | Choix du backend mail en développement ; SMTP est imposé en production |
+
+Les durées doivent être strictement positives ; un plafond horaire de `0`
+suspend les e-mails de la catégorie correspondante sans bloquer l'action.
+Les plafonds comptent les tentatives d'envoi, y compris en cas d'échec SMTP.
+
+En développement, le backend console affiche les messages dans le terminal,
+**sans livraison dans une boîte mail**. Pour essayer le SMTP réel localement,
+renseigner dans `.env` les valeurs de son fournisseur :
+
+```dotenv
+ADMIN_NOTIFICATION_EMAIL=notifications@example.com
+EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+EMAIL_HOST=smtp.example.com
+EMAIL_PORT=587
+EMAIL_HOST_USER=
+EMAIL_HOST_PASSWORD=
+EMAIL_USE_TLS=True
+DEFAULT_FROM_EMAIL=portfolio@example.com
+EMAIL_TIMEOUT=10
+```
+
+Cet exemple vise SMTP STARTTLS (habituellement port 587), pas SSL implicite
+sur le port 465. Pour ce dernier, définir `EMAIL_USE_TLS=False` et
+`EMAIL_USE_SSL=True` (défaut SSL : `False`) ; ne pas activer les deux à la fois.
+Le fournisseur doit autoriser l'expéditeur ; configurer ses
+exigences SPF/DKIM/DMARC pour la délivrabilité. Ne pas recopier ces secrets
+dans le frontend ou dans les guides. Redémarrer Django après modification.
+
+Les envois sont synchrones, avec timeout, sans file de tâches ni relance
+automatique. Un échec SMTP ne bloque pas le contact, le téléchargement ou
+la réponse d'authentification. Les tests utilisent la boîte mail en mémoire :
+ils ne prouvent pas la livraison chez un fournisseur réel. Tout essai
+avec une adresse réelle doit être déclenché explicitement par l'opérateur.
 
 ## Vérifications et contenu
 
