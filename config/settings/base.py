@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "apps.contact",
     "apps.accounts",
     "apps.analytics",
+    "apps.notifications",
     "django_cleanup.apps.CleanupConfig",  # supprime l'ancien fichier au remplacement/suppression
 ]
 
@@ -102,6 +103,11 @@ SESSION_SAVE_EVERY_REQUEST = True
 
 # URL de l'admin Django (obscurcissable en prod via .env : ADMIN_URL=gestion-x9k/)
 ADMIN_URL = env("ADMIN_URL", default="admin/")
+ADMIN_NOTIFICATION_EMAIL = env("ADMIN_NOTIFICATION_EMAIL", default="").strip()
+NOTIFICATION_WINDOW_SECONDS = env.int("NOTIFICATION_WINDOW_SECONDS", default=3600)
+RESUME_NOTIFICATION_MAX_PER_HOUR = env.int("RESUME_NOTIFICATION_MAX_PER_HOUR", default=10)
+LOGIN_NOTIFICATION_MAX_PER_HOUR = env.int("LOGIN_NOTIFICATION_MAX_PER_HOUR", default=10)
+EMAIL_TIMEOUT = env.int("EMAIL_TIMEOUT", default=10)
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},

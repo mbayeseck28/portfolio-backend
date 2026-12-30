@@ -1,9 +1,9 @@
 import logging
 
-from django.conf import settings
-from django.core.mail import send_mail
+from django.utils import timezone
 
 from apps.contact.models import ContactMessage
+from apps.notifications.services import send_notification
 
 logger = logging.getLogger(__name__)
 
@@ -13,17 +13,16 @@ def notify_contact(message: ContactMessage) -> None:
 
     L'échec d'envoi d'e-mail ne doit jamais faire échouer la requête.
     """
-    from apps.siteconfig.models import SiteSettings
-
-    site = SiteSettings.load()
-    recipient = site.email if site and site.email else settings.DEFAULT_FROM_EMAIL
     try:
-        send_mail(
+        accepted = send_notification(
             subject=f"[Portfolio] {message.subject or 'Nouveau message'} — {message.name}",
-            message=f"De : {message.name} <{message.email}>\n\n{message.message}",
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[recipient],
-            fail_silently=True,
+            body=f"De : {message.name} <{message.email}>\n"
+            f"Sujet : {message.subject or 'Nouveau message'}\n\n{message.message}",
+            event="contact",
         )
+        if accepted:
+            ContactMessage.objects.filter(pk=message.pk).update(notification_sent_at=timezone.now())
+        else:
+            logger.warning("Notification de contact en attente (message_id=%s)", message.pk)
     except Exception:  # pragma: no cover - SMTP indisponible
         logger.exception("Échec d'envoi de la notification de contact")

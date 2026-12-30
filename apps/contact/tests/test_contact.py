@@ -1,5 +1,8 @@
 import pytest
 from django.core import mail
+from django.core.mail.backends.locmem import EmailBackend
+from django.core.management import call_command
+from django.db import connection
 
 from apps.contact.models import ContactMessage
 from apps.siteconfig.tests.factories import SiteSettingsFactory
@@ -22,6 +25,54 @@ def test_contact_creates_message_and_notifies(api_client):
     assert msg.name == "Mamadou Diop" and msg.read is False
     assert len(mail.outbox) == 1
     assert "seckm105@gmail.com" in mail.outbox[0].to
+
+
+@pytest.mark.django_db(transaction=True)
+def test_contact_is_committed_before_smtp_and_tracks_acceptance(
+    api_client, mailoutbox, monkeypatch
+):
+    original_send = EmailBackend.send_messages
+    saved_ids = []
+
+    def inspect_persistence(backend, messages):
+        assert connection.get_autocommit() is True
+        persisted = ContactMessage.objects.get()
+        saved_ids.append(persisted.pk)
+        return original_send(backend, messages)
+
+    monkeypatch.setattr(EmailBackend, "send_messages", inspect_persistence)
+    response = api_client.post("/api/contact/", {**PAYLOAD, "website": ""}, format="json")
+    assert response.status_code == 201
+    message = ContactMessage.objects.get()
+    assert saved_ids == [message.pk]
+    assert getattr(message, "notification_sent_at", None) is not None
+    assert len(mailoutbox) == 1
+
+
+def test_contact_smtp_failure_preserves_pending_message(api_client, monkeypatch, caplog):
+    def unavailable(*args, **kwargs):
+        raise OSError("SMTP unavailable")
+
+    monkeypatch.setattr(EmailBackend, "send_messages", unavailable)
+    response = api_client.post("/api/contact/", PAYLOAD, format="json")
+    assert response.status_code == 201
+    message = ContactMessage.objects.get()
+    assert "notification_sent_at" in {field.name for field in message._meta.fields}
+    assert message.notification_sent_at is None
+    assert message.read is False
+    assert response.json()["ok"] is True
+    assert "reçu" in response.json().get("detail", "")
+    assert "en attente" in caplog.text
+    assert f"message_id={message.pk}" in caplog.text
+
+
+def test_sendtestemail_uses_configured_sender_and_memory_backend(settings, mailoutbox):
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    settings.DEFAULT_FROM_EMAIL = "Portfolio <contact@example.com>"
+    call_command("sendtestemail", "recipient@example.com")
+    assert len(mailoutbox) == 1
+    assert mailoutbox[0].from_email == settings.DEFAULT_FROM_EMAIL
+    assert mailoutbox[0].to == ["recipient@example.com"]
 
 
 def test_contact_honeypot_fakes_success(api_client):
