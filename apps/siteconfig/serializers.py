@@ -1,3 +1,4 @@
+from django.urls import reverse
 from rest_framework import serializers
 
 from apps.core.images import image_srcset
@@ -49,7 +50,7 @@ class SiteSettingsSerializer(serializers.ModelSerializer):
         return image_srcset(obj.portrait)
 
     def get_resume_url(self, obj) -> str:
-        return obj.resume.url if obj.resume else ""
+        return reverse("resume-download") if obj.resume else ""
 
     def get_resume_file_name(self, obj) -> str:
         if obj.resume_file_name:

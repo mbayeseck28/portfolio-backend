@@ -1,10 +1,15 @@
+from django.http import FileResponse
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import viewsets
 from rest_framework.exceptions import NotFound
 from rest_framework.generics import RetrieveAPIView, RetrieveUpdateAPIView
 from rest_framework.permissions import AllowAny
+from rest_framework.views import APIView
 
 from apps.core.caching import public_read_cache
 from apps.core.permissions import IsStaffUser
+from apps.notifications.services import notify_resume
 from apps.siteconfig.models import Principle, Service, SiteSettings, Testimonial
 from apps.siteconfig.serializers import (
     AdminPrincipleSerializer,
@@ -58,6 +63,30 @@ class TestimonialViewSet(viewsets.ReadOnlyModelViewSet):
 
     def get_queryset(self):
         return Testimonial.objects.filter(published=True)
+
+
+class ResumeDownloadView(APIView):
+    permission_classes = [AllowAny]
+
+    @extend_schema(responses={(200, "application/pdf"): OpenApiTypes.BINARY})
+    def get(self, request):
+        site = SiteSettings.load()
+        if site is None or not site.resume:
+            raise NotFound("CV indisponible.")
+        try:
+            file = site.resume.open("rb")
+        except FileNotFoundError:
+            raise NotFound("CV indisponible.") from None
+        response = FileResponse(
+            file,
+            as_attachment=True,
+            filename=site.resume_file_name or site.resume.name.rsplit("/", 1)[-1],
+            content_type="application/pdf",
+        )
+        response["Cache-Control"] = "no-store"
+        if request.method == "GET":
+            notify_resume(request._request)
+        return response
 
 
 class AdminSiteSettingsView(RetrieveUpdateAPIView):
