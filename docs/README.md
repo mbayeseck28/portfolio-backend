@@ -6,9 +6,13 @@
    activation du venv, dépannage, `.env`, données, API, TOTP et vérifications.
 2. [Déploiement VPS](DEPLOYMENT_VPS.md) : PostgreSQL, Gunicorn, Nginx, CSP,
    réseau, SMTP, CI/CD, sauvegardes et restauration.
+3. [Exploitation production](EXPLOITATION.md) : état réel du serveur,
+   incidents rencontrés et résolutions, opérations courantes, diagnostic
+   rapide — à consulter en premier en cas de problème.
 
 Le guide technique décrit l'application ; le guide VPS est la source unique
-pour les exemples de configuration d'exploitation. Les résultats d'anciens
+pour les exemples de configuration d'exploitation ; le runbook décrit le
+serveur tel qu'il est déployé. Les résultats d'anciens
 tests ne remplacent pas une vérification de l'environnement cible.
 
 ## Workspace frontend/backend
